@@ -1,6 +1,7 @@
 import { spawn, ChildProcessWithoutNullStreams } from 'child_process';
 import { BrowserWindow } from 'electron';
 import { getFFmpegPath } from '../utils/ffmpegHelper';
+import { redactStreamKey } from '../utils/redact';
 import { EncoderDetector, buildEncoderArgs } from '../recording/encoderDetector';
 import { getHardwareProfile } from '../system/hardwareProfile';
 import { StreamConfig, StreamStats, StreamStatus } from '../../shared/types';
@@ -145,7 +146,7 @@ export class StreamingManager {
           lower.includes('handshake failed') ||
           lower.includes('server error') ||
           lower.includes('authentication failed')) {
-        console.error('FFmpeg streaming error:', line);
+        console.error('FFmpeg streaming error:', redactStreamKey(line, config.streamKey));
         this.status = 'error';
         this.notifyStatusChange('Connection to YouTube Live failed. Please verify your stream key and network.');
       }

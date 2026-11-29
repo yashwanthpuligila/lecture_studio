@@ -22,7 +22,8 @@ export function registerIpcHandlers(
   recordingManager: RecordingManager,
   streamingManager: StreamingManager,
   screenCaptureManager: ScreenCaptureManager,
-  brandingStore: BrandingStore
+  brandingStore: BrandingStore,
+  onShortcutsChanged: () => void
 ) {
   // --- Screen Capture ---
   ipcMain.handle('screenCapture:getSources', async () => {
@@ -117,7 +118,10 @@ export function registerIpcHandlers(
     if (partial.selectedEncoderId) {
       EncoderDetector.setPreferred(partial.selectedEncoderId);
     }
-    return configStore.updateSettings(partial);
+    const updated = configStore.updateSettings(partial);
+    // Apply edited hotkeys right away instead of after a restart
+    if (partial.shortcuts) onShortcutsChanged();
+    return updated;
   });
 
   // --- Hardware Encoders & Performance ---

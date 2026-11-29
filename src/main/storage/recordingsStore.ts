@@ -3,6 +3,15 @@ import path from 'path';
 import fs from 'fs';
 import { RecordingItem } from '../../shared/types';
 
+/** Thumbnail files on disk that belong to a recording (RecordingManager writes `.thumbnails/<id>.jpg`). */
+export function thumbnailFilesFor(item: Pick<RecordingItem, 'id' | 'filePath' | 'thumbnailPath'>): string[] {
+  const files = [path.join(path.dirname(item.filePath), '.thumbnails', `${item.id}.jpg`)];
+  if (item.thumbnailPath && !item.thumbnailPath.startsWith('data:') && !files.includes(item.thumbnailPath)) {
+    files.push(item.thumbnailPath);
+  }
+  return files;
+}
+
 export class RecordingsStore {
   private filePath: string;
   private recordings: RecordingItem[] = [];
@@ -80,10 +89,12 @@ export class RecordingsStore {
       }
     }
 
-    // Delete thumbnail if exists
-    if (item.thumbnailPath && fs.existsSync(item.thumbnailPath)) {
+    // Delete the thumbnail file. `thumbnailPath` normally holds an inline data: URL for display,
+    // so the .jpg on disk is located from the recording's folder and id instead.
+    for (const thumb of thumbnailFilesFor(item)) {
+      if (!fs.existsSync(thumb)) continue;
       try {
-        fs.unlinkSync(item.thumbnailPath);
+        fs.unlinkSync(thumb);
       } catch (e) {
         console.error('Failed to delete thumbnail:', e);
       }

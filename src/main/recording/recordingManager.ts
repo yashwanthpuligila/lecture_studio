@@ -132,7 +132,10 @@ export class RecordingManager {
     if (!this.activeSession || !this.activeSession.writeStream) {
       return;
     }
-    if (this.activeSession.status === 'recording') {
+    // Write while paused too: MediaRecorder stops producing data on pause() by itself, but the
+    // chunk recorded just before the pause arrives here a moment later. Dropping it would cut a
+    // hole in the WebM/MKV stream. Only reject chunks once the session is being finalized.
+    if (this.activeSession.status === 'recording' || this.activeSession.status === 'paused') {
       try {
         this.activeSession.writeStream.write(chunk);
         this.activeSession.bytesWritten += chunk.length;

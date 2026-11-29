@@ -13,6 +13,7 @@ import { getHardwareProfile } from './system/hardwareProfile';
 import { registerIpcHandlers } from './ipc';
 import { OverlayManager } from './overlay/overlayManager';
 import { loadRendererPage, preloadPath } from './window/rendererPage';
+import { OverlayCommand, ShortcutAction } from '../shared/types';
 
 // --- Critical Chromium Flags to Prevent Background / Occlusion Throttling ---
 // Without these, Windows minimizes or occluded windows freeze video capture to 0 FPS!
@@ -72,36 +73,34 @@ function createWindow() {
   });
 }
 
+// While the on-screen ink layer is up, drawing hotkeys act on it instead of the preview canvas
+const OVERLAY_SHORTCUT_COMMANDS: Partial<Record<ShortcutAction, OverlayCommand>> = {
+  toggleAnnotation: { type: 'toggleDraw' },
+  clearAnnotation: { type: 'clear' },
+  undoAnnotation: { type: 'undo' },
+};
+
 function registerShortcuts() {
   globalShortcut.unregisterAll();
-  const settings = configStore.getSettings();
+  const shortcuts = configStore.getSettings().shortcuts;
+  if (!shortcuts) return;
 
-  if (settings.shortcuts) {
+  for (const action of Object.keys(shortcuts) as ShortcutAction[]) {
+    const accelerator = shortcuts[action];
+    if (!accelerator) continue;
+    // Register one at a time so a single invalid or taken key doesn't disable the rest
     try {
-      if (settings.shortcuts.toggleRecord) {
-        globalShortcut.register(settings.shortcuts.toggleRecord, () => {
-          mainWindow?.webContents.send('shortcut:toggleRecord');
-        });
-      }
-      if (settings.shortcuts.toggleStream) {
-        globalShortcut.register(settings.shortcuts.toggleStream, () => {
-          mainWindow?.webContents.send('shortcut:toggleStream');
-        });
-      }
-      if (settings.shortcuts.toggleAnnotation) {
-        globalShortcut.register(settings.shortcuts.toggleAnnotation, () => {
-          // While drawing on screen, the hotkey flips between drawing and normal mouse use
-          if (overlayManager?.isVisible()) overlayManager.sendCommand({ type: 'toggleDraw' });
-          else mainWindow?.webContents.send('shortcut:toggleAnnotation');
-        });
-      }
-      if (settings.shortcuts.toggleMic) {
-        globalShortcut.register(settings.shortcuts.toggleMic, () => {
-          mainWindow?.webContents.send('shortcut:toggleMic');
-        });
-      }
+      const ok = globalShortcut.register(accelerator, () => {
+        const overlayCmd = OVERLAY_SHORTCUT_COMMANDS[action];
+        if (overlayCmd && overlayManager?.isVisible()) {
+          overlayManager.sendCommand(overlayCmd);
+          return;
+        }
+        if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('shortcut', action);
+      });
+      if (!ok) console.warn(`[Shortcuts] ${accelerator} (${action}) is already in use by another app`);
     } catch (e) {
-      console.warn('Failed to register global shortcut:', e);
+      console.warn(`[Shortcuts] Invalid shortcut ${accelerator} (${action}):`, e);
     }
   }
 }
@@ -172,7 +171,8 @@ if (!gotLock) {
       recordingManager,
       streamingManager,
       screenCaptureManager,
-      brandingStore
+      brandingStore,
+      registerShortcuts
     );
 
     createWindow();

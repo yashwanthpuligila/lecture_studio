@@ -9,6 +9,9 @@ import fs from 'fs';
 import { getFFmpegPath } from '../src/main/utils/ffmpegHelper';
 import { hitTestElement, eraserRadius } from '../src/renderer/annotations/annotationRenderer';
 import { AnnotationElement } from '../src/shared/types';
+import { RecordingManager } from '../src/main/recording/recordingManager';
+import { thumbnailFilesFor } from '../src/main/storage/recordingsStore';
+import { redactStreamKey } from '../src/main/utils/redact';
 
 let passed = 0;
 let failed = 0;
@@ -258,6 +261,43 @@ async function runAllTests() {
     const note = el('text', [{ x: 100, y: 200 }], { text: 'Hello', fontSize: 32 });
     assert(hitTestElement(note, { x: 130, y: 190 }, r), 'inside text box should hit');
     assert(!hitTestElement(note, { x: 130, y: 300 }, r), 'below text should miss');
+  });
+
+  console.log('\n11. Recording Pause, Library Cleanup & Log Redaction Tests:');
+  it('Should keep writing chunks that arrive while paused, but not after stop', () => {
+    const mgr = new RecordingManager({} as any);
+    const written: number[] = [];
+    (mgr as any).activeSession = {
+      status: 'recording',
+      bytesWritten: 0,
+      writeErrors: 0,
+      writeStream: { write: (b: Buffer) => written.push(b.length) },
+    };
+    mgr.writeChunk(Buffer.alloc(10));
+    (mgr as any).activeSession.status = 'paused'; // the pre-pause chunk lands after the pause IPC
+    mgr.writeChunk(Buffer.alloc(20));
+    (mgr as any).activeSession.status = 'processing';
+    mgr.writeChunk(Buffer.alloc(30));
+    assert.deepStrictEqual(written, [10, 20], 'paused chunk must be kept, post-stop chunk dropped');
+    assert.strictEqual((mgr as any).activeSession.bytesWritten, 30);
+  });
+
+  it('Should locate the on-disk thumbnail even when thumbnailPath is a data: URL', () => {
+    const files = thumbnailFilesFor({
+      id: 'rec_1',
+      filePath: path.join('C:', 'Videos', 'LiveStudio', 'KLH_x.mp4'),
+      thumbnailPath: 'data:image/jpeg;base64,AAAA',
+    });
+    assert.deepStrictEqual(files, [path.join('C:', 'Videos', 'LiveStudio', '.thumbnails', 'rec_1.jpg')]);
+  });
+
+  it('Should strip the YouTube stream key from FFmpeg log lines', () => {
+    const key = 'abcd-1234-efgh-5678';
+    const line = `rtmps://a.rtmp.youtube.com/live2/${key}: Connection refused (key ${key})`;
+    const out = redactStreamKey(line, key);
+    assert(!out.includes(key), `key leaked: ${out}`);
+    assert(out.startsWith('rtmps://a.rtmp.youtube.com/live2/****'));
+    assert(!redactStreamKey('rtmp://host/app/secret-key failed').includes('secret-key'), 'URL key must be stripped without the key');
   });
 
   console.log('\n========================================');

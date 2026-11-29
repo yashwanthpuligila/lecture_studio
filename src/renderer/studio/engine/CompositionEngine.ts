@@ -42,9 +42,11 @@ export class CompositionEngine {
   private lastRenderTime: number = 0;
 
   // Dirty tracking: only redraw + emit a frame when some input actually produced new pixels.
-  // A static desktop then costs almost nothing to record (the encoder sees far fewer frames).
+  // A static preview costs almost nothing to render. Recording and streaming explicitly opt out
+  // of this so their video tracks retain a steady frame rate.
   private dirty: boolean = true;
   private captureTrack: CanvasCaptureMediaStreamTrack | null = null;
+  private captureConsumers = new Set<'recording' | 'streaming'>();
 
   // Real-time FPS and dropped frame measurement (based on scheduler ticks, not emitted frames)
   private frameCount: number = 0;
@@ -125,6 +127,21 @@ export class CompositionEngine {
 
   public markDirty() {
     this.dirty = true;
+  }
+
+  /**
+   * Recording and streaming must request a canvas frame on every composition tick. A dirty-only
+   * capture can fall to a few FPS when Chromium throttles video-frame callbacks in the background,
+   * making the saved file look choppy even though the on-screen ink still feels responsive.
+   */
+  public setCaptureConsumer(kind: 'recording' | 'streaming', active: boolean) {
+    if (active) this.captureConsumers.add(kind);
+    else this.captureConsumers.delete(kind);
+    this.markDirty();
+  }
+
+  private needsContinuousCapture(): boolean {
+    return this.captureConsumers.size > 0;
   }
 
   public setAnnotationSource(canvas: HTMLCanvasElement | null, getLaserPoints: () => LaserPoint[]) {
@@ -348,7 +365,9 @@ export class CompositionEngine {
     this.laserWasVisible = laserActive;
 
     if (!this.dirty && this.hasAlwaysDirtyVideo()) this.dirty = true;
-    if (!this.dirty && now - this.lastRenderTime < HEARTBEAT_MS) return;
+    // Keep preview work low while idle, but never allow an active recording or stream to inherit
+    // the sparse dirty/heartbeat cadence.
+    if (!this.dirty && !this.needsContinuousCapture() && now - this.lastRenderTime < HEARTBEAT_MS) return;
 
     this.dirty = false;
     this.lastRenderTime = now;

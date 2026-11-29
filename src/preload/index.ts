@@ -15,6 +15,7 @@ import {
   RecordingStartOptions,
   RecordingStatus,
   Scene,
+  ShortcutAction,
   StreamConfig,
   StreamStats,
   StreamStatus,
@@ -169,6 +170,16 @@ const api = {
     setToolbarSize: (width: number, height: number) => ipcRenderer.send('overlay:toolbarSize', { width, height }),
     close: () => ipcRenderer.send('overlay:close'),
     openStudio: () => ipcRenderer.send('overlay:openStudio'),
+  },
+
+  shortcuts: {
+    onTriggered: (callback: (action: ShortcutAction) => void) => {
+      const listener = (_: any, action: ShortcutAction) => callback(action);
+      ipcRenderer.on('shortcut', listener);
+      return () => {
+        ipcRenderer.removeListener('shortcut', listener);
+      };
+    },
   },
 
   obs: {

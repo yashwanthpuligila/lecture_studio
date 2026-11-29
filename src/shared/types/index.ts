@@ -243,6 +243,9 @@ export interface AppSettings {
   obsWebSocketPassword: string;
 }
 
+/** A global hotkey action, sent from main to the studio window on the `shortcut` channel. */
+export type ShortcutAction = keyof AppSettings['shortcuts'];
+
 export interface DiskSpaceInfo {
   freeBytes: number;
   totalBytes: number;

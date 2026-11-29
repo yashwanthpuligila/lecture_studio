@@ -31,6 +31,7 @@ import {
   RecordingStatus,
   Scene,
   SceneSource,
+  ShortcutAction,
   StreamConfig,
   StreamStats,
   StreamStatus,
@@ -196,6 +197,12 @@ export const StudioPage: React.FC<StudioPageProps> = ({
   const recordingHandlersRef = useRef<Record<string, () => void>>({});
   useEffect(() => {
     return window.electronAPI?.overlay.onRecordingCommand((cmd) => recordingHandlersRef.current[cmd]?.());
+  }, []);
+
+  // Global hotkeys (Ctrl+Alt+R etc.) arrive from main; the handlers are refreshed every render
+  const shortcutHandlersRef = useRef<Partial<Record<ShortcutAction, () => void>>>({});
+  useEffect(() => {
+    return window.electronAPI?.shortcuts.onTriggered((action) => shortcutHandlersRef.current[action]?.());
   }, []);
 
 
@@ -691,9 +698,13 @@ export const StudioPage: React.FC<StudioPageProps> = ({
   // --- Local Recording Actions ---
   const handleStartRecording = async () => {
     if (!engineRef.current || !window.electronAPI) return;
+    const engine = engineRef.current;
     try {
-      const combined = engineRef.current.getCombinedStream(masterAudioStream);
-      const dims = engineRef.current.getDimensions();
+      // A saved lecture must have a constant frame cadence even while the Studio is in the
+      // background. The preview can stay dirty-driven when no output is active.
+      engine.setCaptureConsumer('recording', true);
+      const combined = engine.getCombinedStream(masterAudioStream);
+      const dims = engine.getDimensions();
       const bitrateKbps = settings?.videoBitrateKbps || 5000;
       const { recorder: rec, codec } = createRecorder(combined, bitrateKbps);
 
@@ -739,6 +750,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({
         }, 500);
       }
     } catch (err: any) {
+      engine.setCaptureConsumer('recording', false);
       setClipPhase(null);
       alert(`Failed to start recording: ${err.message}`);
     }
@@ -805,6 +817,8 @@ export const StudioPage: React.FC<StudioPageProps> = ({
     } catch (err: any) {
       alert(`Recording error: ${err.message}`);
       setRecordingStatus('idle');
+    } finally {
+      engineRef.current?.setCaptureConsumer('recording', false);
     }
   };
 
@@ -823,12 +837,14 @@ export const StudioPage: React.FC<StudioPageProps> = ({
   // --- YouTube Live Streaming Actions ---
   const handleStartStream = async (config: StreamConfig) => {
     if (!engineRef.current || !window.electronAPI) return;
+    const engine = engineRef.current;
     setStreamError(null);
 
     try {
-      const combined = engineRef.current.getCombinedStream(masterAudioStream);
+      engine.setCaptureConsumer('streaming', true);
+      const combined = engine.getCombinedStream(masterAudioStream);
       // Streaming above the composition frame rate would only make FFmpeg encode duplicate frames
-      const outFps = engineRef.current.getDimensions().fps;
+      const outFps = engine.getDimensions().fps;
       const { recorder: strRec, codec } = createRecorder(combined, config.videoBitrate);
 
       await window.electronAPI.streaming.start({ ...config, fps: Math.min(config.fps, outFps), inputCodec: codec });
@@ -839,6 +855,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({
       streamRecorderRef.current = strRec;
       setStreamStatus('connecting');
     } catch (err: any) {
+      engine.setCaptureConsumer('streaming', false);
       setStreamError(err.message);
       setStreamStatus('error');
     }
@@ -849,8 +866,12 @@ export const StudioPage: React.FC<StudioPageProps> = ({
     streamRecorderRef.current = null;
     stopStreamRecorderRef.current = null;
     if (stopStreamRecorder) await stopStreamRecorder();
-    await window.electronAPI?.streaming.stop();
-    setStreamStatus('idle');
+    try {
+      await window.electronAPI?.streaming.stop();
+      setStreamStatus('idle');
+    } finally {
+      engineRef.current?.setCaptureConsumer('streaming', false);
+    }
   };
 
   // --- Scenes Management ---
@@ -860,6 +881,40 @@ export const StudioPage: React.FC<StudioPageProps> = ({
     if (sc && engineRef.current) {
       engineRef.current.setScene(sc);
     }
+  };
+
+  const selectAdjacentScene = (step: 1 | -1) => {
+    if (scenes.length < 2) return;
+    const idx = Math.max(0, scenes.findIndex((s) => s.id === activeSceneId));
+    handleSelectScene(scenes[(idx + step + scenes.length) % scenes.length].id);
+  };
+
+  shortcutHandlersRef.current = {
+    toggleRecord: () => {
+      if (clipPhase) return;
+      if (recordingStatus === 'idle') handleStartRecording();
+      else if (recordingStatus === 'recording' || recordingStatus === 'paused') handleStopRecording();
+    },
+    pauseRecord: () => {
+      if (clipPhase) return;
+      if (recordingStatus === 'recording') handlePauseRecording();
+      else if (recordingStatus === 'paused') handleResumeRecording();
+    },
+    toggleStream: () => {
+      if (streamStatus === 'live' || streamStatus === 'connecting' || streamStatus === 'reconnecting') {
+        handleStopStream();
+      } else if (streamStatus === 'idle' || streamStatus === 'error') {
+        // Going live needs the stream settings dialog, so bring the studio forward to show it
+        window.electronAPI?.system.restoreWindow();
+        setIsLiveModalOpen(true);
+      }
+    },
+    toggleAnnotation: () => setIsAnnotationEnabled(!isAnnotationEnabled),
+    clearAnnotation: clearAll,
+    undoAnnotation: undo,
+    toggleMic: toggleMicMute,
+    nextScene: () => selectAdjacentScene(1),
+    prevScene: () => selectAdjacentScene(-1),
   };
 
   const handleAddScene = (name: string) => {
