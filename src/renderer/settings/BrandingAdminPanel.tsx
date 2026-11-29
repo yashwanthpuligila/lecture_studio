@@ -7,11 +7,11 @@ const formatSec = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 
 const formatMb = (b: number) => `${(b / (1024 * 1024)).toFixed(1)} MB`;
 
 const inputCls =
-  'bg-[#10121a] border border-[#2a3042] rounded-lg px-3 py-2 text-gray-100 focus:outline-none focus:border-blue-500 w-56';
+  'bg-ink-900 border border-ink-500 rounded-lg px-3 py-2 text-gray-100 focus:outline-none focus:border-blue-500 w-56';
 const primaryBtn =
   'flex items-center gap-1.5 px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold disabled:opacity-50 transition-colors';
 const secondaryBtn =
-  'flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1e2332] hover:bg-[#293044] text-gray-200 border border-[#2f374e] disabled:opacity-50 transition-colors';
+  'flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-ink-600 hover:bg-ink-500 text-gray-200 border border-[#2f374e] disabled:opacity-50 transition-colors';
 
 /**
  * Admin-only branding: the intro/outro that every lecture recording starts and ends with.
@@ -95,7 +95,7 @@ export const BrandingAdminPanel: React.FC = () => {
         </p>
       </div>
 
-      <div className="bg-[#14161f] border border-[#242938] rounded-2xl p-5">
+      <div className="bg-ink-800 border border-ink-500 rounded-2xl p-5">
         <BrandMark size="md" />
       </div>
 
@@ -104,7 +104,7 @@ export const BrandingAdminPanel: React.FC = () => {
 
       {/* First-time setup */}
       {!info.hasAdminPin && (
-        <div className="bg-[#14161f] border border-[#242938] rounded-2xl p-5 flex flex-col gap-3">
+        <div className="bg-ink-800 border border-ink-500 rounded-2xl p-5 flex flex-col gap-3">
           <div className="flex items-center gap-2 text-white font-semibold">
             <ShieldCheck className="w-4 h-4 text-blue-400" />
             <span>Create admin PIN</span>
@@ -123,7 +123,7 @@ export const BrandingAdminPanel: React.FC = () => {
 
       {/* Locked */}
       {info.hasAdminPin && !unlockedPin && (
-        <div className="bg-[#14161f] border border-[#242938] rounded-2xl p-5 flex flex-col gap-3">
+        <div className="bg-ink-800 border border-ink-500 rounded-2xl p-5 flex flex-col gap-3">
           <div className="flex items-center gap-2 text-white font-semibold">
             <Lock className="w-4 h-4 text-blue-400" />
             <span>Admin access required</span>
@@ -146,7 +146,7 @@ export const BrandingAdminPanel: React.FC = () => {
 
       {/* Clips: always visible, editable only when unlocked */}
       {info.hasAdminPin && (
-        <div className="bg-[#14161f] border border-[#242938] rounded-2xl p-5 flex flex-col gap-3">
+        <div className="bg-ink-800 border border-ink-500 rounded-2xl p-5 flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-white font-semibold">
               <Film className="w-4 h-4 text-blue-400" />
@@ -164,7 +164,7 @@ export const BrandingAdminPanel: React.FC = () => {
             const clip = info[kind];
             const choosing = busy === `choose-${kind}`;
             return (
-              <div key={kind} className="p-3 rounded-xl bg-[#10121a] border border-[#222736] flex items-center justify-between gap-3">
+              <div key={kind} className="p-3 rounded-xl bg-ink-900 border border-ink-600 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <div className="font-medium text-white capitalize">{kind}</div>
                   {clip ? (
@@ -197,7 +197,7 @@ export const BrandingAdminPanel: React.FC = () => {
 
       {/* Change PIN */}
       {unlockedPin && (
-        <div className="bg-[#14161f] border border-[#242938] rounded-2xl p-5 flex flex-col gap-3">
+        <div className="bg-ink-800 border border-ink-500 rounded-2xl p-5 flex flex-col gap-3">
           <div className="flex items-center gap-2 text-white font-semibold">
             <KeyRound className="w-4 h-4 text-blue-400" />
             <span>Change admin PIN</span>

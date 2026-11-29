@@ -1,30 +1,47 @@
 @import "tailwindcss";
 
-/* KLH brand: the UI accent palette ("blue-*" utilities) is remapped to KLH maroon (#9B2B2A).
-   300/400 are lightened so accent text stays readable on the dark studio background. */
+/* KLH Lecture Studio design system.
+   ink-*   : surfaces, from app background (950) to strong borders (500)
+   blue-*  : the primary accent. Remapped to indigo (#6366F1 at 600) so every existing
+             "blue" button and highlight follows the accent in one place.
+   klh-*   : KLH brand maroon, used for the logo area and brand touches. */
 @theme {
-  --color-blue-50: #fbf2f2;
-  --color-blue-100: #f6e1e1;
-  --color-blue-200: #efc4c3;
-  --color-blue-300: #f2a9a6;
-  --color-blue-400: #e8817d;
-  --color-blue-500: #c9443f;
-  --color-blue-600: #9b2b2a;
-  --color-blue-700: #82221f;
-  --color-blue-800: #6b1d1b;
-  --color-blue-900: #571a19;
-  --color-blue-950: #2f0b0a;
-  --color-indigo-500: #b8322f;
+  --color-ink-950: #0b0d12;
+  --color-ink-900: #121620;
+  --color-ink-800: #181e29;
+  --color-ink-700: #1f2633;
+  --color-ink-600: #293241;
+  --color-ink-500: #3a4558;
+  --color-fg: #f8fafc;
+  --color-muted: #94a3b8;
+
+  --color-blue-50: #eef2ff;
+  --color-blue-100: #e0e7ff;
+  --color-blue-200: #c7d2fe;
+  --color-blue-300: #c7d2fe;
+  --color-blue-400: #a5b4fc;
+  --color-blue-500: #818cf8;
+  --color-blue-600: #6366f1;
+  --color-blue-700: #4f46e5;
+  --color-blue-800: #4338ca;
+  --color-blue-900: #312e81;
+  --color-blue-950: #1e1b4b;
+
+  --color-klh-500: #c9443f;
+  --color-klh-600: #9b2b2a;
+
+  --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', Consolas, monospace;
 }
 
 @layer base {
   :root {
-    --bg-main: #0c0d10;
-    --bg-surface: #14161d;
-    --bg-panel: #181b24;
-    --bg-card: #1f232f;
-    --border-subtle: #292d3b;
-    --border-accent: #3a4054;
+    --bg-main: #0b0d12;
+    --bg-surface: #121620;
+    --bg-panel: #181e29;
+    --bg-card: #1f2633;
+    --border-subtle: #293241;
+    --border-accent: #3a4558;
     --accent-red: #ef4444;
     --accent-red-glow: rgba(239, 68, 68, 0.35);
     --accent-green: #22c55e;
@@ -99,4 +116,57 @@
 
 .animate-streaming {
   animation: pulse-stream 2s infinite ease-in-out;
+}
+
+/* --- Shared components (new screens use these so spacing and states stay consistent) --- */
+@layer components {
+  .panel {
+    @apply bg-ink-800 border border-ink-600 rounded-xl;
+  }
+  .panel-header {
+    @apply h-10 px-3 flex items-center justify-between border-b border-ink-600 text-[11px] font-semibold uppercase tracking-wider text-muted;
+  }
+  .btn,
+  .btn-primary,
+  .btn-danger,
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-lg text-xs font-medium border transition-colors
+      disabled:opacity-40 disabled:pointer-events-none whitespace-nowrap;
+  }
+  .btn {
+    @apply border-ink-600 bg-ink-700 text-gray-200 hover:bg-ink-600 hover:text-white;
+  }
+  .btn-primary {
+    @apply bg-blue-600 border-blue-600 text-white hover:bg-blue-700 hover:border-blue-700;
+  }
+  .btn-danger {
+    @apply bg-red-500/10 border-red-500/30 text-red-300 hover:bg-red-500/20 hover:text-red-200;
+  }
+  .btn-ghost {
+    @apply bg-transparent border-transparent text-muted hover:bg-ink-700 hover:text-white;
+  }
+  .icon-btn {
+    @apply inline-flex items-center justify-center w-8 h-8 rounded-lg text-muted hover:bg-ink-700 hover:text-white transition-colors
+      disabled:opacity-30 disabled:pointer-events-none;
+  }
+  .icon-btn-active {
+    @apply bg-blue-600/20 text-blue-400 hover:bg-blue-600/30 hover:text-blue-300;
+  }
+  .input {
+    @apply h-8 w-full px-2.5 rounded-lg bg-ink-950 border border-ink-600 text-xs text-gray-100 placeholder:text-gray-500
+      focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/40;
+  }
+  .field-label {
+    @apply block text-[11px] font-medium text-muted mb-1;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-ink-700 border border-ink-600 text-gray-300;
+  }
+  .range {
+    @apply w-full h-1 accent-blue-600 cursor-pointer;
+  }
+}
+
+.timeline-grid {
+  background-image: linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
 }

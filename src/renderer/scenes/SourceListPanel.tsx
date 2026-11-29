@@ -60,8 +60,8 @@ export const SourceListPanel: React.FC<SourceListPanelProps> = ({
   const sortedSources = [...sources].sort((a, b) => b.zIndex - a.zIndex);
 
   return (
-    <div className="bg-[#14161d] border border-[#262a36] rounded-xl p-3 flex flex-col gap-2 shadow-lg h-full text-xs relative">
-      <div className="flex items-center justify-between pb-2 border-b border-[#222634]">
+    <div className="bg-ink-800 border border-ink-500 rounded-xl p-3 flex flex-col gap-2 shadow-lg h-full text-xs relative">
+      <div className="flex items-center justify-between pb-2 border-b border-ink-600">
         <div className="flex items-center gap-2 text-gray-200 font-semibold text-xs">
           <Monitor className="w-4 h-4 text-blue-400" />
           <span>Sources</span>
@@ -71,20 +71,20 @@ export const SourceListPanel: React.FC<SourceListPanelProps> = ({
         <div className="relative">
           <button
             onClick={() => setShowAddMenu(!showAddMenu)}
-            className="p-1 rounded-md bg-[#1f2433] hover:bg-[#2b3247] text-gray-300 hover:text-white transition-colors"
+            className="p-1 rounded-md bg-ink-600 hover:bg-ink-500 text-gray-300 hover:text-white transition-colors"
             title="Add Source"
           >
             <Plus className="w-3.5 h-3.5" />
           </button>
 
           {showAddMenu && (
-            <div className="absolute right-0 bottom-full mb-1 z-30 w-48 bg-[#181b26] border border-[#2e3447] rounded-xl shadow-2xl p-1 flex flex-col gap-0.5 text-xs animate-in fade-in">
+            <div className="absolute right-0 bottom-full mb-1 z-30 w-48 bg-ink-700 border border-ink-500 rounded-xl shadow-2xl p-1 flex flex-col gap-0.5 text-xs animate-in fade-in">
               <button
                 onClick={() => {
                   setShowAddMenu(false);
                   onOpenScreenPicker();
                 }}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg text-gray-200 hover:bg-[#252b3d] text-left"
+                className="flex items-center gap-2 px-3 py-2 rounded-lg text-gray-200 hover:bg-ink-500 text-left"
               >
                 <Monitor className="w-4 h-4 text-blue-400" />
                 <span>Screen / Window</span>
@@ -95,7 +95,7 @@ export const SourceListPanel: React.FC<SourceListPanelProps> = ({
                   setShowAddMenu(false);
                   onAddWebcamSource();
                 }}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg text-gray-200 hover:bg-[#252b3d] text-left"
+                className="flex items-center gap-2 px-3 py-2 rounded-lg text-gray-200 hover:bg-ink-500 text-left"
               >
                 <Camera className="w-4 h-4 text-emerald-400" />
                 <span>Webcam Camera</span>
@@ -106,7 +106,7 @@ export const SourceListPanel: React.FC<SourceListPanelProps> = ({
                   setShowAddMenu(false);
                   onAddTextSource();
                 }}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg text-gray-200 hover:bg-[#252b3d] text-left"
+                className="flex items-center gap-2 px-3 py-2 rounded-lg text-gray-200 hover:bg-ink-500 text-left"
               >
                 <Type className="w-4 h-4 text-amber-400" />
                 <span>Text Overlay</span>
@@ -139,7 +139,7 @@ export const SourceListPanel: React.FC<SourceListPanelProps> = ({
                 className={`group flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer transition-all ${
                   isSelected
                     ? 'bg-blue-600/20 text-blue-200 border border-blue-500/50 shadow-sm'
-                    : 'text-gray-300 hover:bg-[#1a1e2b] border border-transparent'
+                    : 'text-gray-300 hover:bg-ink-700 border border-transparent'
                 }`}
               >
                 <div className="flex items-center gap-2 flex-1 min-w-0">

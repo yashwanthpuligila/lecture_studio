@@ -70,9 +70,9 @@ export const SourcePickerModal: React.FC<SourcePickerModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-150">
-      <div className="bg-[#14161f] border border-[#2b3040] rounded-2xl w-full max-w-3xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div className="bg-ink-800 border border-ink-500 rounded-2xl w-full max-w-3xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#242938]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-ink-500">
           <div className="flex items-center gap-2">
             <Monitor className="w-5 h-5 text-blue-400" />
             <div>
@@ -86,14 +86,14 @@ export const SourcePickerModal: React.FC<SourcePickerModalProps> = ({
             <button
               onClick={fetchSources}
               disabled={isLoading}
-              className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-[#202534] transition-colors"
+              className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-ink-600 transition-colors"
               title="Refresh Sources"
             >
               <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
             </button>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-[#202534] transition-colors"
+              className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-ink-600 transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -101,7 +101,7 @@ export const SourcePickerModal: React.FC<SourcePickerModalProps> = ({
         </div>
 
         {/* Tab Selection */}
-        <div className="flex border-b border-[#242938] px-6 gap-6 bg-[#10121a]">
+        <div className="flex border-b border-ink-500 px-6 gap-6 bg-ink-900">
           <button
             onClick={() => setActiveTab('screen')}
             className={`flex items-center gap-2 py-3 border-b-2 font-medium text-xs transition-colors ${
@@ -165,11 +165,11 @@ export const SourcePickerModal: React.FC<SourcePickerModalProps> = ({
                     className={`group relative flex flex-col rounded-xl overflow-hidden border cursor-pointer transition-all hover:scale-[1.02] ${
                       isSelected
                         ? 'border-blue-500 bg-blue-500/10 shadow-lg shadow-blue-500/10 ring-1 ring-blue-500'
-                        : 'border-[#262b3c] bg-[#181b26] hover:border-[#3d4560]'
+                        : 'border-ink-500 bg-ink-700 hover:border-[#3d4560]'
                     }`}
                   >
                     {/* Thumbnail preview */}
-                    <div className="aspect-video bg-[#0d0e14] relative overflow-hidden flex items-center justify-center">
+                    <div className="aspect-video bg-ink-950 relative overflow-hidden flex items-center justify-center">
                       {source.thumbnail ? (
                         <img
                           src={source.thumbnail}

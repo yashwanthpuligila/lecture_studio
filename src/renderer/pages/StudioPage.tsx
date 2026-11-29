@@ -56,19 +56,31 @@ import { LectureInfoPanel } from '../studio/LectureInfoPanel';
 import { CameraPanel } from '../studio/CameraPanel';
 import { MicrophonePanel } from '../studio/audio/MicrophonePanel';
 import { resolveNoiseLevel } from '../studio/audio/noiseSuppression';
-import { BrandMark } from '../components/BrandMark';
 import klhLogoUrl from '../assets/klh-logo.png';
 
 const DEFAULT_LECTURE: LectureInfo = { professorName: '', subject: '', showBanner: true, showNameTag: true };
 
+export interface StudioRequest {
+  /** Changes on every request so the same action can be repeated. */
+  nonce: number;
+  sceneName?: string;
+  openLive?: boolean;
+}
+
 interface StudioPageProps {
   onNavigateToRecordings: () => void;
   onNavigateToSettings: () => void;
+  /** Lets the app shell show recording/live status on every page. */
+  onStatusChange?: (s: { recording: RecordingStatus; stream: StreamStatus }) => void;
+  /** Quick actions from the dashboard (pick a scene, open the YouTube Live dialog). */
+  request?: StudioRequest | null;
 }
 
 export const StudioPage: React.FC<StudioPageProps> = ({
   onNavigateToRecordings,
   onNavigateToSettings,
+  onStatusChange,
+  request,
 }) => {
   // --- Composition Engine & Preview Host ---
   // The engine's canvas is mounted directly as the preview (no captureStream -> <video> round trip)
@@ -889,6 +901,23 @@ export const StudioPage: React.FC<StudioPageProps> = ({
     handleSelectScene(scenes[(idx + step + scenes.length) % scenes.length].id);
   };
 
+  useEffect(() => {
+    onStatusChange?.({ recording: recordingStatus, stream: streamStatus });
+  }, [recordingStatus, streamStatus, onStatusChange]);
+
+  // Dashboard quick actions: switch scene (never mid-recording) and/or open the YouTube dialog
+  const handledRequest = useRef(0);
+  useEffect(() => {
+    if (!request || request.nonce === handledRequest.current || !scenes.length) return;
+    handledRequest.current = request.nonce;
+    if (request.sceneName && recordingStatus === 'idle' && streamStatus === 'idle') {
+      const sc = scenes.find((s) => s.name.toLowerCase() === request.sceneName!.toLowerCase());
+      if (sc) handleSelectScene(sc.id);
+    }
+    if (request.openLive) setIsLiveModalOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [request, scenes]);
+
   shortcutHandlersRef.current = {
     toggleRecord: () => {
       if (clipPhase) return;
@@ -1086,16 +1115,13 @@ export const StudioPage: React.FC<StudioPageProps> = ({
   const selectedSource = activeScene?.sources.find((s) => s.id === selectedSourceId) || null;
 
   return (
-    <div className="flex flex-col h-screen w-screen bg-[#0c0d10] text-gray-100 overflow-hidden select-none">
+    <div className="flex flex-col h-full w-full bg-ink-950 text-gray-100 overflow-hidden select-none">
       {/* --- Top Navigation Header --- */}
-      <header className="h-13 bg-[#12141a] border-b border-[#202534] flex items-center justify-between px-4 z-30">
+      <header className="h-13 bg-ink-900 border-b border-ink-600 flex items-center justify-between px-4 z-30">
         <div className="flex items-center gap-3">
-          <BrandMark />
-
-          <div className="h-4 w-[1px] bg-[#292f42] mx-1" />
 
           {/* Active Scene indicator */}
-          <div className="flex items-center gap-1.5 px-2.5 py-1 bg-[#181b24] rounded-lg border border-[#272d3e] text-xs">
+          <div className="flex items-center gap-1.5 px-2.5 py-1 bg-ink-800 rounded-lg border border-ink-500 text-xs">
             <Layers className="w-3.5 h-3.5 text-purple-400" />
             <span className="text-gray-300 font-medium">{activeScene?.name || 'Default Scene'}</span>
           </div>
@@ -1103,7 +1129,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({
           {/* Active Display Source indicator & Quick Picker */}
           <button
             onClick={() => setIsSourcePickerOpen(true)}
-            className="flex items-center gap-1.5 px-2.5 py-1 bg-[#1a1e2b] hover:bg-[#252b3d] text-gray-200 hover:text-white rounded-lg border border-blue-500/40 transition-colors text-xs font-medium max-w-[240px]"
+            className="flex items-center gap-1.5 px-2.5 py-1 bg-ink-700 hover:bg-ink-500 text-gray-200 hover:text-white rounded-lg border border-blue-500/40 transition-colors text-xs font-medium max-w-[240px]"
             title="Click to switch Monitor or Window"
           >
             <Monitor className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />
@@ -1118,8 +1144,8 @@ export const StudioPage: React.FC<StudioPageProps> = ({
               overlayVisible
                 ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-300 hover:bg-emerald-500/25'
                 : captureIsDisplay
-                  ? 'bg-[#1a1e2b] border-[#2b3142] text-gray-200 hover:bg-[#252b3d] hover:text-white'
-                  : 'bg-[#15171f] border-[#232837] text-gray-600 cursor-not-allowed'
+                  ? 'bg-ink-700 border-ink-500 text-gray-200 hover:bg-ink-500 hover:text-white'
+                  : 'bg-ink-800 border-ink-600 text-gray-600 cursor-not-allowed'
             }`}
             title={
               !captureIsDisplay
@@ -1192,7 +1218,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({
             className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
               isPerformanceOpen
                 ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40'
-                : 'bg-[#181b24] text-gray-300 border-[#272d3e] hover:text-white'
+                : 'bg-ink-800 text-gray-300 border-ink-500 hover:text-white'
             }`}
             title="Real-Time Performance Telemetry"
           >
@@ -1202,7 +1228,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({
 
           <button
             onClick={onNavigateToRecordings}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#181b24] hover:bg-[#222736] text-gray-300 hover:text-white rounded-lg border border-[#272d3e] text-xs font-medium transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-ink-800 hover:bg-ink-600 text-gray-300 hover:text-white rounded-lg border border-ink-500 text-xs font-medium transition-colors"
           >
             <Film className="w-3.5 h-3.5 text-blue-400" />
             <span>Library</span>
@@ -1210,7 +1236,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({
 
           <button
             onClick={onNavigateToSettings}
-            className="p-1.5 bg-[#181b24] hover:bg-[#222736] text-gray-300 hover:text-white rounded-lg border border-[#272d3e] transition-colors"
+            className="p-1.5 bg-ink-800 hover:bg-ink-600 text-gray-300 hover:text-white rounded-lg border border-ink-500 transition-colors"
             title="Settings"
           >
             <Settings className="w-4 h-4" />
@@ -1221,7 +1247,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({
             className={`p-1.5 rounded-lg border transition-colors ${
               showInspector
                 ? 'bg-blue-600/20 text-blue-400 border-blue-500/40'
-                : 'bg-[#181b24] text-gray-400 border-[#272d3e] hover:text-white'
+                : 'bg-ink-800 text-gray-400 border-ink-500 hover:text-white'
             }`}
             title="Toggle Properties Inspector"
           >
@@ -1233,9 +1259,9 @@ export const StudioPage: React.FC<StudioPageProps> = ({
       {/* --- Main Workspace Grid --- */}
       <div className="flex-1 flex overflow-hidden relative">
         {/* Central Stage Area: Video Preview + Annotation Layer */}
-        <div className="flex-1 flex flex-col bg-[#0f1115] relative p-3 overflow-hidden">
+        <div className="flex-1 flex flex-col bg-ink-950 relative p-3 overflow-hidden">
           {/* Central Live Preview Container */}
-          <div className="flex-1 relative bg-black rounded-xl overflow-hidden shadow-2xl border border-[#232736] flex items-center justify-center">
+          <div className="flex-1 relative bg-black rounded-xl overflow-hidden shadow-2xl border border-ink-600 flex items-center justify-center">
             {/* The Live Composite: the engine canvas is mounted here directly */}
             <div ref={previewHostRef} className="absolute inset-0 flex items-center justify-center" />
 
@@ -1323,7 +1349,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({
 
         {/* Right Sidebar: Properties Inspector */}
         {showInspector && (
-          <div className="w-72 bg-[#12141a] border-l border-[#202534] p-3 overflow-y-auto flex flex-col gap-3">
+          <div className="w-72 bg-ink-900 border-l border-ink-600 p-3 overflow-y-auto flex flex-col gap-3">
             <LectureInfoPanel info={lectureInfo} onChange={updateLectureInfo} branding={branding} />
             <CameraPanel
               camera={
@@ -1359,7 +1385,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({
       </div>
 
       {/* --- Bottom Studio Dock --- */}
-      <div className="h-64 bg-[#12141b] border-t border-[#202534] p-3 flex gap-3 z-20">
+      <div className="h-64 bg-ink-900 border-t border-ink-600 p-3 flex gap-3 z-20">
         {/* Panel 1: Scenes */}
         <div className="w-56 h-full">
           <SceneListPanel
@@ -1406,8 +1432,8 @@ export const StudioPage: React.FC<StudioPageProps> = ({
         </div>
 
         {/* Panel 4: Studio Controls */}
-        <div className="w-64 bg-[#14161d] border border-[#262a36] rounded-xl p-3 flex flex-col justify-between shadow-lg text-xs">
-          <div className="flex items-center justify-between pb-2 border-b border-[#222634]">
+        <div className="w-64 bg-ink-800 border border-ink-500 rounded-xl p-3 flex flex-col justify-between shadow-lg text-xs">
+          <div className="flex items-center justify-between pb-2 border-b border-ink-600">
             <span className="font-semibold text-gray-200">Controls</span>
             <span className="text-[10px] text-gray-500 font-mono">
               {recordingStatus === 'recording' ? 'RECORDING' : 'STANDBY'}
@@ -1437,7 +1463,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({
               <div className="flex items-center gap-2">
                 <button
                   onClick={handlePauseRecording}
-                  className="flex-1 py-2 px-3 rounded-lg bg-[#252b3d] hover:bg-[#31394f] text-gray-200 font-medium flex items-center justify-center gap-1.5"
+                  className="flex-1 py-2 px-3 rounded-lg bg-ink-500 hover:bg-[#31394f] text-gray-200 font-medium flex items-center justify-center gap-1.5"
                 >
                   <Pause className="w-3.5 h-3.5" />
                   <span>Pause</span>
@@ -1484,7 +1510,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({
               className={`w-full py-2.5 px-4 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all ${
                 streamStatus === 'live'
                   ? 'bg-red-600 text-white shadow-lg shadow-red-600/40 animate-pulse'
-                  : 'bg-[#1e2332] hover:bg-[#293044] text-gray-200 border border-[#2f374e]'
+                  : 'bg-ink-600 hover:bg-ink-500 text-gray-200 border border-[#2f374e]'
               }`}
             >
               <Radio className={`w-4 h-4 ${streamStatus === 'live' ? 'text-white' : 'text-red-400'}`} />
@@ -1494,7 +1520,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({
 
           {/* Quick link to last recorded video */}
           {lastSavedRecording && (
-            <div className="pt-2 border-t border-[#222634] flex items-center justify-between text-[11px]">
+            <div className="pt-2 border-t border-ink-600 flex items-center justify-between text-[11px]">
               <span className="text-gray-400 truncate max-w-[130px]" title={lastSavedRecording.filename}>
                 Saved: {lastSavedRecording.filename}
               </span>
@@ -1510,7 +1536,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({
       </div>
 
       {/* --- Bottom Status Bar --- */}
-      <footer className="h-7 bg-[#0b0c10] border-t border-[#1d202b] px-4 flex items-center justify-between text-[11px] text-gray-500 font-mono-numbers">
+      <footer className="h-7 bg-ink-950 border-t border-ink-700 px-4 flex items-center justify-between text-[11px] text-gray-500 font-mono-numbers">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-1.5">
             <div className={`w-1.5 h-1.5 rounded-full ${performanceMetrics.hardwareAcceleration ? 'bg-emerald-400' : 'bg-blue-400'}`} />

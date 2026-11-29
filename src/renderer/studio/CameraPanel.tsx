@@ -25,13 +25,13 @@ const SHAPES = [
 
 const chip = (active: boolean) =>
   `flex-1 py-1 rounded-md border text-[11px] transition-colors ${
-    active ? 'border-emerald-500 text-emerald-300 bg-emerald-500/10' : 'border-[#2a3042] text-gray-300 hover:bg-[#252b3d]'
+    active ? 'border-emerald-500 text-emerald-300 bg-emerald-500/10' : 'border-ink-500 text-gray-300 hover:bg-ink-500'
   }`;
 
 /** Everything about the presenter camera in one place: device, placement, size, shape, background. */
 export const CameraPanel: React.FC<CameraPanelProps> = ({ camera, videoDevices, onUpdate, onAddCamera }) => {
   const header = (
-    <div className="flex items-center justify-between pb-2 border-b border-[#222634]">
+    <div className="flex items-center justify-between pb-2 border-b border-ink-600">
       <div className="flex items-center gap-2 text-gray-200 font-semibold">
         <Camera className="w-4 h-4 text-emerald-400" />
         <span>Camera</span>
@@ -42,7 +42,7 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({ camera, videoDevices, 
           className={`flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium border ${
             camera.visible
               ? 'border-emerald-500/50 text-emerald-300 bg-emerald-500/10'
-              : 'border-[#2a3042] text-gray-400 hover:text-white'
+              : 'border-ink-500 text-gray-400 hover:text-white'
           }`}
           title={camera.visible ? 'Hide camera from the video' : 'Show camera in the video'}
         >
@@ -55,7 +55,7 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({ camera, videoDevices, 
 
   if (!camera) {
     return (
-      <div className="bg-[#14161d] border border-[#262a36] rounded-xl p-3 flex flex-col gap-2.5 text-xs">
+      <div className="bg-ink-800 border border-ink-500 rounded-xl p-3 flex flex-col gap-2.5 text-xs">
         {header}
         <p className="text-[11px] text-gray-500">This scene has no camera.</p>
         <button
@@ -97,7 +97,7 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({ camera, videoDevices, 
   ];
 
   return (
-    <div className="bg-[#14161d] border border-[#262a36] rounded-xl p-3 flex flex-col gap-3 text-xs">
+    <div className="bg-ink-800 border border-ink-500 rounded-xl p-3 flex flex-col gap-3 text-xs">
       {header}
 
       <label className="flex flex-col gap-1">
@@ -105,7 +105,7 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({ camera, videoDevices, 
         <select
           value={camera.deviceId || ''}
           onChange={(e) => onUpdate(camera.id, { deviceId: e.target.value })}
-          className="bg-[#10121a] border border-[#2f3547] rounded-lg px-2 py-1.5 text-gray-200 text-xs focus:outline-none focus:border-emerald-500"
+          className="bg-ink-900 border border-ink-500 rounded-lg px-2 py-1.5 text-gray-200 text-xs focus:outline-none focus:border-emerald-500"
         >
           <option value="">Default camera</option>
           {videoDevices.map((d) => (
@@ -121,7 +121,7 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({ camera, videoDevices, 
           <div className="flex flex-col gap-1">
             <span className="text-[10px] text-gray-400">Position</span>
             {/* Mini screen: click a corner */}
-            <div className="relative w-[72px] h-[42px] rounded-md bg-[#10121a] border border-[#2f3547]">
+            <div className="relative w-[72px] h-[42px] rounded-md bg-ink-900 border border-ink-500">
               {corners.map((c) => {
                 const active = !isFull && isLeft === c.left && isTop === c.top;
                 return (
@@ -131,7 +131,7 @@ export const CameraPanel: React.FC<CameraPanelProps> = ({ camera, videoDevices, 
                     title={c.label}
                     aria-label={c.label}
                     className={`absolute w-5 h-3.5 rounded-sm transition-colors ${
-                      active ? 'bg-emerald-500' : 'bg-[#2f3547] hover:bg-[#4a5372]'
+                      active ? 'bg-emerald-500' : 'bg-ink-500 hover:bg-[#4a5372]'
                     }`}
                     style={{ [c.left ? 'left' : 'right']: 3, [c.top ? 'top' : 'bottom']: 3 }}
                   />

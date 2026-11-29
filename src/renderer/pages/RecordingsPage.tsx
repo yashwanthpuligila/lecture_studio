@@ -13,14 +13,19 @@ import {
   Check,
   X,
   AlertTriangle,
+  Scissors,
+  Subtitles,
 } from 'lucide-react';
 import { RecordingItem } from '../../shared/types';
+import { mediaUrl } from '../lib/format';
+import type { Nav } from '../App';
 
 interface RecordingsPageProps {
   onBackToStudio: () => void;
+  nav?: Nav;
 }
 
-export const RecordingsPage: React.FC<RecordingsPageProps> = ({ onBackToStudio }) => {
+export const RecordingsPage: React.FC<RecordingsPageProps> = ({ onBackToStudio, nav }) => {
   const [recordings, setRecordings] = useState<RecordingItem[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [playingItem, setPlayingItem] = useState<RecordingItem | null>(null);
@@ -95,18 +100,18 @@ export const RecordingsPage: React.FC<RecordingsPageProps> = ({ onBackToStudio }
   );
 
   return (
-    <div className="flex flex-col h-screen w-screen bg-[#0c0d10] text-gray-100 overflow-hidden select-none">
+    <div className="flex flex-col h-full w-full bg-ink-950 text-gray-100 overflow-hidden select-none">
       {/* Top Header */}
-      <header className="h-14 bg-[#12141a] border-b border-[#202534] flex items-center justify-between px-6 z-10">
+      <header className="h-14 bg-ink-900 border-b border-ink-600 flex items-center justify-between px-6 z-10">
         <div className="flex items-center gap-3">
           <button
             onClick={onBackToStudio}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#1a1e2b] hover:bg-[#252b3d] text-gray-300 hover:text-white border border-[#2c3347] text-xs font-medium transition-colors"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-ink-700 hover:bg-ink-500 text-gray-300 hover:text-white border border-ink-500 text-xs font-medium transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Studio Workspace</span>
           </button>
-          <div className="h-4 w-[1px] bg-[#292f42]" />
+          <div className="h-4 w-[1px] bg-ink-500" />
           <div className="flex items-center gap-2 text-white font-semibold text-sm">
             <Film className="w-4 h-4 text-blue-400" />
             <span>Recordings Library</span>
@@ -122,7 +127,7 @@ export const RecordingsPage: React.FC<RecordingsPageProps> = ({ onBackToStudio }
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search recordings..."
-            className="w-full bg-[#181b24] border border-[#2b3142] rounded-xl pl-9 pr-3 py-1.5 text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:border-blue-500"
+            className="w-full bg-ink-800 border border-ink-500 rounded-xl pl-9 pr-3 py-1.5 text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:border-blue-500"
           />
         </div>
       </header>
@@ -150,12 +155,12 @@ export const RecordingsPage: React.FC<RecordingsPageProps> = ({ onBackToStudio }
               return (
                 <div
                   key={item.id}
-                  className="bg-[#14161f] border border-[#242938] hover:border-[#353c52] rounded-2xl overflow-hidden shadow-lg flex flex-col group transition-all"
+                  className="bg-ink-800 border border-ink-600 hover:border-ink-500 rounded-xl overflow-hidden shadow-lg flex flex-col group transition-all"
                 >
                   {/* Thumbnail / Play trigger */}
                   <div
                     onClick={() => setPlayingItem(item)}
-                    className="relative aspect-video bg-[#0a0b0f] cursor-pointer overflow-hidden flex items-center justify-center group-hover:brightness-105 transition-all"
+                    className="relative aspect-video bg-ink-950 cursor-pointer overflow-hidden flex items-center justify-center group-hover:brightness-105 transition-all"
                   >
                     {item.thumbnailPath ? (
                       <img
@@ -199,7 +204,7 @@ export const RecordingsPage: React.FC<RecordingsPageProps> = ({ onBackToStudio }
                               if (e.key === 'Enter') handleSaveRename(item.id);
                               if (e.key === 'Escape') setEditingId(null);
                             }}
-                            className="flex-1 bg-[#10121a] text-white px-2 py-1 rounded text-xs border border-blue-500 focus:outline-none"
+                            className="flex-1 bg-ink-900 text-white px-2 py-1 rounded text-xs border border-blue-500 focus:outline-none"
                           />
                           <button
                             onClick={() => handleSaveRename(item.id)}
@@ -222,7 +227,7 @@ export const RecordingsPage: React.FC<RecordingsPageProps> = ({ onBackToStudio }
                     </div>
 
                     {/* Info rows */}
-                    <div className="flex items-center justify-between text-[11px] text-gray-400 font-mono-numbers pt-2 border-t border-[#1e2330]">
+                    <div className="flex items-center justify-between text-[11px] text-gray-400 font-mono-numbers pt-2 border-t border-ink-600">
                       <div className="flex items-center gap-1">
                         <Calendar className="w-3 h-3 text-gray-500" />
                         <span>{new Date(item.createdAt).toLocaleDateString()}</span>
@@ -233,19 +238,38 @@ export const RecordingsPage: React.FC<RecordingsPageProps> = ({ onBackToStudio }
                       </div>
                     </div>
 
+                    {/* Editing */}
+                    {nav && (
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <button className="btn-primary !h-7" onClick={() => nav.editRecording(item.id)} title="Open in the Video Editor (the original is never changed)">
+                          <Scissors className="w-3.5 h-3.5" /> Edit video
+                        </button>
+                        <button className="btn !h-7" onClick={() => nav.captionRecording(item.id)} title="Transcribe and edit captions">
+                          <Subtitles className="w-3.5 h-3.5" /> Captions
+                        </button>
+                      </div>
+                    )}
+
                     {/* Action buttons */}
                     <div className="flex items-center justify-between pt-1">
                       <div className="flex items-center gap-1">
                         <button
+                          onClick={() => setPlayingItem(item)}
+                          className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-ink-600 transition-colors"
+                          title="Play"
+                        >
+                          <Play className="w-3.5 h-3.5" />
+                        </button>
+                        <button
                           onClick={() => handleStartRename(item)}
-                          className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-[#1f2434] transition-colors"
+                          className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-ink-600 transition-colors"
                           title="Rename Recording"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => handleReveal(item.filePath)}
-                          className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-[#1f2434] transition-colors"
+                          className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-ink-600 transition-colors"
                           title="Show in Windows Explorer"
                         >
                           <FolderOpen className="w-3.5 h-3.5" />
@@ -289,9 +313,9 @@ export const RecordingsPage: React.FC<RecordingsPageProps> = ({ onBackToStudio }
       {/* --- In-App Video Player Modal --- */}
       {playingItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-6 animate-in fade-in">
-          <div className="bg-[#14161f] border border-[#2b3040] rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+          <div className="bg-ink-800 border border-ink-500 rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#242938]">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-ink-500">
               <div className="flex items-center gap-2">
                 <Film className="w-4 h-4 text-blue-400" />
                 <h3 className="font-semibold text-white text-sm">{playingItem.title}</h3>
@@ -300,14 +324,14 @@ export const RecordingsPage: React.FC<RecordingsPageProps> = ({ onBackToStudio }
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => handleReveal(playingItem.filePath)}
-                  className="flex items-center gap-1 px-2.5 py-1 rounded bg-[#202534] hover:bg-[#2b3246] text-gray-300 hover:text-white text-xs transition-colors"
+                  className="flex items-center gap-1 px-2.5 py-1 rounded bg-ink-600 hover:bg-ink-500 text-gray-300 hover:text-white text-xs transition-colors"
                 >
                   <FolderOpen className="w-3.5 h-3.5" />
                   <span>Reveal in Explorer</span>
                 </button>
                 <button
                   onClick={() => setPlayingItem(null)}
-                  className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-[#202534]"
+                  className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-ink-600"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -317,7 +341,7 @@ export const RecordingsPage: React.FC<RecordingsPageProps> = ({ onBackToStudio }
             {/* Video Player */}
             <div className="flex-1 bg-black aspect-video flex items-center justify-center overflow-hidden">
               <video
-                src={`file:///${playingItem.filePath.replace(/\\/g, '/')}`}
+                src={mediaUrl(playingItem.filePath)}
                 controls
                 autoPlay
                 className="w-full h-full object-contain"

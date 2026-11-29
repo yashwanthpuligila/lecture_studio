@@ -10,7 +10,7 @@ interface WebcamBackgroundPanelProps {
 
 const segBtn = (active: boolean) =>
   `flex-1 py-1.5 rounded-md text-[11px] font-medium transition-colors ${
-    active ? 'bg-emerald-600 text-white shadow' : 'text-gray-300 hover:text-white hover:bg-[#252b3d]'
+    active ? 'bg-emerald-600 text-white shadow' : 'text-gray-300 hover:text-white hover:bg-ink-500'
   }`;
 
 /** Blur or replace the background behind the presenter, Google Meet style. */
@@ -83,7 +83,7 @@ export const WebcamBackgroundPanel: React.FC<WebcamBackgroundPanelProps> = ({ va
           aria-label={label}
           aria-pressed={active}
         >
-          {src ? <img src={src} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full bg-[#252a3a]" />}
+          {src ? <img src={src} alt="" className="w-full h-full object-cover" /> : <div className="w-full h-full bg-ink-500" />}
         </button>
         {removable && (
           <button
@@ -100,13 +100,13 @@ export const WebcamBackgroundPanel: React.FC<WebcamBackgroundPanelProps> = ({ va
   };
 
   return (
-    <div className="flex flex-col gap-2.5 bg-[#181b26] p-2.5 rounded-lg border border-[#252b3d]">
+    <div className="flex flex-col gap-2.5 bg-ink-700 p-2.5 rounded-lg border border-ink-500">
       <div className="flex items-center gap-1.5 text-emerald-400 font-medium">
         <Sparkles className="w-3.5 h-3.5" />
         <span>Background</span>
       </div>
 
-      <div className="flex gap-1 p-0.5 rounded-lg bg-[#10121a] border border-[#2a3042]">
+      <div className="flex gap-1 p-0.5 rounded-lg bg-ink-900 border border-ink-500">
         <button className={segBtn(bg.mode === 'none')} onClick={() => onChange({ mode: 'none' })}>
           None
         </button>
@@ -130,7 +130,7 @@ export const WebcamBackgroundPanel: React.FC<WebcamBackgroundPanelProps> = ({ va
               className={`flex-1 py-1 rounded-md border text-[11px] capitalize transition-colors ${
                 (bg.blur ?? 'strong') === b
                   ? 'border-emerald-500 text-emerald-300 bg-emerald-500/10'
-                  : 'border-[#2a3042] text-gray-300 hover:bg-[#252b3d]'
+                  : 'border-ink-500 text-gray-300 hover:bg-ink-500'
               }`}
             >
               {b === 'light' ? 'Slight blur' : 'Strong blur'}

@@ -21,7 +21,7 @@ const meterColor = (peakDb: number) =>
     : 'bg-green-500';
 
 const CLIP_ON = 'bg-red-500 shadow-[0_0_8px_#ef4444]';
-const CLIP_OFF = 'bg-[#252a3a]';
+const CLIP_OFF = 'bg-ink-500';
 
 /** VU meter that updates its own DOM nodes directly instead of going through React state. */
 export const LevelMeter: React.FC<{
@@ -74,12 +74,12 @@ export const LevelMeter: React.FC<{
 
   return (
     <div className="flex items-center gap-2">
-      <div className="flex-1 h-2 bg-[#0e1017] rounded-full overflow-hidden p-0.5 border border-[#202534] relative">
+      <div className="flex-1 h-2 bg-ink-950 rounded-full overflow-hidden p-0.5 border border-ink-600 relative">
         {showGuides && (
           <>
             {/* Meter Background Guides (-12dB, -3dB) */}
-            <div className="absolute top-0 bottom-0 left-[80%] w-0.5 bg-[#3a4155] z-10 opacity-40" />
-            <div className="absolute top-0 bottom-0 left-[95%] w-0.5 bg-[#553a3a] z-10 opacity-50" />
+            <div className="absolute top-0 bottom-0 left-[80%] w-0.5 bg-ink-500 z-10 opacity-40" />
+            <div className="absolute top-0 bottom-0 left-[95%] w-0.5 bg-ink-500 z-10 opacity-50" />
           </>
         )}
         <div ref={barRef} className="h-full rounded-full transition-[width] duration-75 bg-green-500" style={{ width: '0%' }} />
@@ -118,19 +118,19 @@ export const AudioMixerPanel: React.FC<AudioMixerPanelProps> = ({
   readLevels,
 }) => {
   return (
-    <div className="bg-[#14161d] border border-[#262a36] rounded-xl p-4 flex flex-col gap-4 shadow-lg text-xs">
-      <div className="flex items-center justify-between pb-2 border-b border-[#222634]">
+    <div className="bg-ink-800 border border-ink-500 rounded-xl p-4 flex flex-col gap-4 shadow-lg text-xs">
+      <div className="flex items-center justify-between pb-2 border-b border-ink-600">
         <div className="flex items-center gap-2 text-gray-200 font-semibold text-sm">
           <Volume2 className="w-4 h-4 text-blue-400" />
           <span>Audio Mixer</span>
         </div>
-        <span className="text-[10px] text-gray-400 px-2 py-0.5 bg-[#1b1f2b] rounded-full border border-[#2a3042]">
+        <span className="text-[10px] text-gray-400 px-2 py-0.5 bg-ink-700 rounded-full border border-ink-500">
           48 kHz / 24-bit
         </span>
       </div>
 
       {/* --- Channel 1: Microphone --- */}
-      <div className="bg-[#191c26] p-3 rounded-lg border border-[#232736] flex flex-col gap-2.5">
+      <div className="bg-ink-700 p-3 rounded-lg border border-ink-600 flex flex-col gap-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <button
@@ -151,7 +151,7 @@ export const AudioMixerPanel: React.FC<AudioMixerPanelProps> = ({
           <select
             value={selectedMicId}
             onChange={(e) => onSelectMicId(e.target.value)}
-            className="bg-[#12141c] border border-[#2f3547] rounded px-2 py-1 text-[11px] text-gray-300 focus:outline-none focus:border-blue-500 max-w-[150px] truncate"
+            className="bg-ink-900 border border-ink-500 rounded px-2 py-1 text-[11px] text-gray-300 focus:outline-none focus:border-blue-500 max-w-[150px] truncate"
           >
             {micDevices.map((d) => (
               <option key={d.deviceId} value={d.deviceId}>
@@ -170,7 +170,7 @@ export const AudioMixerPanel: React.FC<AudioMixerPanelProps> = ({
             step="0.01"
             value={micState.muted ? 0 : micState.volume}
             onChange={(e) => onMicVolumeChange(parseFloat(e.target.value))}
-            className="flex-1 h-1.5 bg-[#252a3a] rounded-lg appearance-none cursor-pointer accent-blue-500"
+            className="flex-1 h-1.5 bg-ink-500 rounded-lg appearance-none cursor-pointer accent-blue-500"
           />
           <span className="w-10 text-right font-mono-numbers text-[11px] text-gray-400">
             {Math.round(micState.volume * 100)}%
@@ -182,7 +182,7 @@ export const AudioMixerPanel: React.FC<AudioMixerPanelProps> = ({
       </div>
 
       {/* --- Channel 2: Desktop Audio --- */}
-      <div className="bg-[#191c26] p-3 rounded-lg border border-[#232736] flex flex-col gap-2.5">
+      <div className="bg-ink-700 p-3 rounded-lg border border-ink-600 flex flex-col gap-2.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <button
@@ -210,7 +210,7 @@ export const AudioMixerPanel: React.FC<AudioMixerPanelProps> = ({
             step="0.01"
             value={desktopState.muted ? 0 : desktopState.volume}
             onChange={(e) => onDesktopVolumeChange(parseFloat(e.target.value))}
-            className="flex-1 h-1.5 bg-[#252a3a] rounded-lg appearance-none cursor-pointer accent-blue-500"
+            className="flex-1 h-1.5 bg-ink-500 rounded-lg appearance-none cursor-pointer accent-blue-500"
           />
           <span className="w-10 text-right font-mono-numbers text-[11px] text-gray-400">
             {Math.round(desktopState.volume * 100)}%

@@ -12,6 +12,7 @@ import { BrandingStore } from '../storage/brandingStore';
 import { BackgroundsStore } from '../storage/backgroundsStore';
 import { EncoderDetector } from '../recording/encoderDetector';
 import { getHardwareProfile } from '../system/hardwareProfile';
+import { allowMediaPath } from '../editor/mediaProtocol';
 import { AppSettings, BrandClipKind, DiskSpaceInfo, RecordingStartOptions, Scene, StreamConfig } from '../../shared/types';
 
 export function registerIpcHandlers(
@@ -85,7 +86,10 @@ export function registerIpcHandlers(
 
   // --- Recordings Library ---
   ipcMain.handle('recordings:getAll', async () => {
-    return recordingsStore.getAll();
+    const all = recordingsStore.getAll();
+    // The library player and the editor stream recordings through klh-media://
+    all.forEach((r) => allowMediaPath(r.filePath));
+    return all;
   });
 
   ipcMain.handle('recordings:delete', async (_, id: string) => {
@@ -93,7 +97,12 @@ export function registerIpcHandlers(
   });
 
   ipcMain.handle('recordings:update', async (_, id: string, partial: any) => {
-    return recordingsStore.update(id, partial);
+    // Only user-editable fields: a renderer must never be able to repoint filePath, which
+    // would let delete() remove or the media protocol serve an arbitrary file.
+    const safe: { title?: string; tags?: string[] } = {};
+    if (typeof partial?.title === 'string') safe.title = partial.title.slice(0, 200);
+    if (Array.isArray(partial?.tags)) safe.tags = partial.tags.filter((t: unknown) => typeof t === 'string').slice(0, 20);
+    return recordingsStore.update(String(id), safe);
   });
 
   ipcMain.handle('recordings:reveal', async (_, filePath: string) => {
@@ -202,7 +211,8 @@ export function registerIpcHandlers(
     } catch (e) {
       console.warn('Failed to get disk space:', e);
     }
-    return { freeBytes: 100 * 1024 * 1024 * 1024, totalBytes: 500 * 1024 * 1024 * 1024 };
+    // Unknown: report zeros rather than inventing numbers; the UI shows "unavailable"
+    return { freeBytes: 0, totalBytes: 0 };
   });
 
   // --- Branding (admin PIN protected intro/outro) ---

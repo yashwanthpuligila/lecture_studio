@@ -49,15 +49,15 @@ export const SceneListPanel: React.FC<SceneListPanelProps> = ({
   };
 
   return (
-    <div className="bg-[#14161d] border border-[#262a36] rounded-xl p-3 flex flex-col gap-2 shadow-lg h-full text-xs">
-      <div className="flex items-center justify-between pb-2 border-b border-[#222634]">
+    <div className="bg-ink-800 border border-ink-500 rounded-xl p-3 flex flex-col gap-2 shadow-lg h-full text-xs">
+      <div className="flex items-center justify-between pb-2 border-b border-ink-600">
         <div className="flex items-center gap-2 text-gray-200 font-semibold text-xs">
           <Layers className="w-4 h-4 text-purple-400" />
           <span>Scenes</span>
         </div>
         <button
           onClick={() => setIsAdding(true)}
-          className="p-1 rounded-md bg-[#1f2433] hover:bg-[#2b3247] text-gray-300 hover:text-white transition-colors"
+          className="p-1 rounded-md bg-ink-600 hover:bg-ink-500 text-gray-300 hover:text-white transition-colors"
           title="Add Scene"
         >
           <Plus className="w-3.5 h-3.5" />
@@ -66,7 +66,7 @@ export const SceneListPanel: React.FC<SceneListPanelProps> = ({
 
       {/* New Scene inline input */}
       {isAdding && (
-        <div className="flex items-center gap-1.5 p-1.5 bg-[#1b1f2c] rounded-lg border border-purple-500/40">
+        <div className="flex items-center gap-1.5 p-1.5 bg-ink-700 rounded-lg border border-purple-500/40">
           <input
             autoFocus
             type="text"
@@ -77,7 +77,7 @@ export const SceneListPanel: React.FC<SceneListPanelProps> = ({
               if (e.key === 'Escape') setIsAdding(false);
             }}
             placeholder="Scene name..."
-            className="flex-1 bg-[#12141c] text-white px-2 py-1 rounded text-xs focus:outline-none"
+            className="flex-1 bg-ink-900 text-white px-2 py-1 rounded text-xs focus:outline-none"
           />
           <button
             onClick={handleCreateScene}
@@ -107,7 +107,7 @@ export const SceneListPanel: React.FC<SceneListPanelProps> = ({
               className={`group flex items-center justify-between px-2.5 py-2 rounded-lg cursor-pointer transition-all ${
                 isActive
                   ? 'bg-purple-600/20 text-purple-200 border border-purple-500/50 shadow-sm'
-                  : 'text-gray-300 hover:bg-[#1a1e2b] border border-transparent'
+                  : 'text-gray-300 hover:bg-ink-700 border border-transparent'
               }`}
             >
               {isEditing ? (
@@ -124,7 +124,7 @@ export const SceneListPanel: React.FC<SceneListPanelProps> = ({
                       if (e.key === 'Enter') handleSaveRename(scene.id);
                       if (e.key === 'Escape') setEditingId(null);
                     }}
-                    className="flex-1 bg-[#10121a] text-white px-1.5 py-0.5 rounded text-xs focus:outline-none"
+                    className="flex-1 bg-ink-900 text-white px-1.5 py-0.5 rounded text-xs focus:outline-none"
                   />
                   <button
                     onClick={(e) => handleSaveRename(scene.id, e)}

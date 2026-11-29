@@ -151,7 +151,7 @@ export const FloatingToolbarPage: React.FC = () => {
   return (
     <div ref={rootRef} className="inline-block" style={{ padding: PAD }}>
       {collapsed ? (
-        <div className="flex items-center gap-0.5 p-1 rounded-2xl bg-[#11131a]/95 border border-white/10 shadow-2xl">
+        <div className="flex items-center gap-0.5 p-1 rounded-2xl bg-ink-900/95 border border-white/10 shadow-2xl">
           <div className="h-8 px-0.5 flex items-center text-gray-500 cursor-grab [-webkit-app-region:drag]" title="Drag to move">
             <GripVertical className="w-4 h-4" />
           </div>

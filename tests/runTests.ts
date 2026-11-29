@@ -12,6 +12,7 @@ import { AnnotationElement } from '../src/shared/types';
 import { RecordingManager } from '../src/main/recording/recordingManager';
 import { thumbnailFilesFor } from '../src/main/storage/recordingsStore';
 import { redactStreamKey } from '../src/main/utils/redact';
+import { runEditorTests } from './editorTests';
 
 let passed = 0;
 let failed = 0;
@@ -299,6 +300,8 @@ async function runAllTests() {
     assert(out.startsWith('rtmps://a.rtmp.youtube.com/live2/****'));
     assert(!redactStreamKey('rtmp://host/app/secret-key failed').includes('secret-key'), 'URL key must be stripped without the key');
   });
+
+  await runEditorTests(it);
 
   console.log('\n========================================');
   console.log(` RESULTS: ${passed} Passed, ${failed} Failed`);

@@ -1,4 +1,17 @@
-import { contextBridge, ipcRenderer } from 'electron';
+import { contextBridge, ipcRenderer, webUtils } from 'electron';
+import type {
+  CaptionSegment,
+  CaptionsConfig,
+  CaptionsEngineStatus,
+  EditorProject,
+  ExportOptions,
+  JobUpdate,
+  MediaAsset,
+  OpenedProject,
+  ProjectSettings,
+  ProjectSummary,
+  TranscribeRequest,
+} from '../shared/editor/types';
 import {
   AppSettings,
   BrandClipKind,
@@ -170,6 +183,67 @@ const api = {
     setToolbarSize: (width: number, height: number) => ipcRenderer.send('overlay:toolbarSize', { width, height }),
     close: () => ipcRenderer.send('overlay:close'),
     openStudio: () => ipcRenderer.send('overlay:openStudio'),
+  },
+
+  projects: {
+    list: (): Promise<ProjectSummary[]> => ipcRenderer.invoke('projects:list'),
+    create: (name: string, settings?: Partial<ProjectSettings>): Promise<OpenedProject> => ipcRenderer.invoke('projects:create', name, settings),
+    open: (id: string): Promise<OpenedProject> => ipcRenderer.invoke('projects:open', id),
+    openFile: (): Promise<OpenedProject | null> => ipcRenderer.invoke('projects:openFile'),
+    save: (project: EditorProject): Promise<ProjectSummary> => ipcRenderer.invoke('projects:save', project),
+    autosave: (project: EditorProject): Promise<void> => ipcRenderer.invoke('projects:autosave', project),
+    recover: (id: string): Promise<OpenedProject> => ipcRenderer.invoke('projects:recover', id),
+    discardRecovery: (id: string): Promise<void> => ipcRenderer.invoke('projects:discardRecovery', id),
+    saveAs: (project: EditorProject, name: string): Promise<OpenedProject> => ipcRenderer.invoke('projects:saveAs', project, name),
+    reveal: (id: string): Promise<boolean> => ipcRenderer.invoke('projects:reveal', id),
+    forRecording: (recordingId: string): Promise<OpenedProject> => ipcRenderer.invoke('projects:forRecording', recordingId),
+  },
+
+  media: {
+    importDialog: (): Promise<{ assets: MediaAsset[]; errors: string[] }> => ipcRenderer.invoke('media:importDialog'),
+    importPaths: (paths: string[]): Promise<{ assets: MediaAsset[]; errors: string[] }> => ipcRenderer.invoke('media:importPaths', paths),
+    importRecording: (recordingId: string): Promise<MediaAsset> => ipcRenderer.invoke('media:importRecording', recordingId),
+    relink: (name: string): Promise<MediaAsset | null> => ipcRenderer.invoke('media:relink', name),
+    waveform: (path: string): Promise<Uint8Array> => ipcRenderer.invoke('media:waveform', path),
+    /** Local path of a file dropped onto the window (File.path no longer exists). */
+    pathForFile: (file: File): string => webUtils.getPathForFile(file),
+  },
+
+  exporter: {
+    defaultPath: (projectId: string, name: string): Promise<string> => ipcRenderer.invoke('export:defaultPath', projectId, name),
+    chooseOutput: (defaultPath: string): Promise<string | null> => ipcRenderer.invoke('export:chooseOutput', defaultPath),
+    start: (project: EditorProject, options: ExportOptions): Promise<string> => ipcRenderer.invoke('export:start', project, options),
+  },
+
+  jobs: {
+    cancel: (id: string): Promise<boolean> => ipcRenderer.invoke('jobs:cancel', id),
+    active: (): Promise<JobUpdate[]> => ipcRenderer.invoke('jobs:active'),
+    onUpdate: (callback: (u: JobUpdate) => void) => {
+      const listener = (_: any, u: JobUpdate) => callback(u);
+      ipcRenderer.on('jobs:update', listener);
+      return () => {
+        ipcRenderer.removeListener('jobs:update', listener);
+      };
+    },
+  },
+
+  files: {
+    reveal: (path: string): Promise<boolean> => ipcRenderer.invoke('files:reveal', path),
+    open: (path: string): Promise<boolean> => ipcRenderer.invoke('files:open', path),
+  },
+
+  captions: {
+    status: (): Promise<CaptionsEngineStatus> => ipcRenderer.invoke('captions:status'),
+    setConfig: (partial: Partial<CaptionsConfig>): Promise<CaptionsEngineStatus> => ipcRenderer.invoke('captions:setConfig', partial),
+    chooseCli: (): Promise<CaptionsEngineStatus> => ipcRenderer.invoke('captions:chooseCli'),
+    setCloudKey: (key: string): Promise<CaptionsEngineStatus> => ipcRenderer.invoke('captions:setCloudKey', key),
+    downloadModel: (file: string): Promise<string> => ipcRenderer.invoke('captions:downloadModel', file),
+    deleteModel: (file: string): Promise<CaptionsEngineStatus> => ipcRenderer.invoke('captions:deleteModel', file),
+    openEngineDownloadPage: (): Promise<void> => ipcRenderer.invoke('captions:openEngineDownloadPage'),
+    transcribe: (project: EditorProject, req: Omit<TranscribeRequest, 'projectId'>): Promise<string> =>
+      ipcRenderer.invoke('captions:transcribe', project, req),
+    exportFile: (project: EditorProject, format: 'srt' | 'vtt'): Promise<string | null> => ipcRenderer.invoke('captions:exportFile', project, format),
+    importFile: (): Promise<CaptionSegment[] | null> => ipcRenderer.invoke('captions:importFile'),
   },
 
   shortcuts: {

@@ -1,312 +1,273 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Video,
-  Radio,
-  Film,
-  Settings,
-  HardDrive,
-  Play,
-  Layers,
-  Plus,
-  ShieldCheck,
-  Calendar,
+  Camera,
+  Clapperboard,
   Clock,
-  Sparkles,
-  ArrowRight,
-  ExternalLink,
+  Film,
+  HardDrive,
+  Monitor,
+  MonitorPlay,
+  Play,
+  Radio,
+  Scissors,
+  Trash2,
+  Upload,
+  Video,
+  X,
 } from 'lucide-react';
-import { AppSettings, DiskSpaceInfo, RecordingItem, Scene } from '../../shared/types';
-import { BrandMark } from '../components/BrandMark';
+import type { ProjectSummary } from '../../shared/editor/types';
+import type { DiskSpaceInfo, RecordingItem } from '../../shared/types';
+import { formatBytes, formatDate, formatDuration, formatHours, mediaUrl } from '../lib/format';
+import { useEditor } from '../editor/EditorContext';
+import type { Nav } from '../App';
 
-interface DashboardPageProps {
-  onOpenStudio: () => void;
-  onOpenRecordings: () => void;
-  onOpenSettings: () => void;
-  onQuickRecord: () => void;
-  onQuickLive: () => void;
-}
+export const DashboardPage: React.FC<{ nav: Nav }> = ({ nav }) => {
+  const ed = useEditor();
+  const [recordings, setRecordings] = useState<RecordingItem[] | null>(null);
+  const [projects, setProjects] = useState<ProjectSummary[]>([]);
+  const [disk, setDisk] = useState<DiskSpaceInfo | null>(null);
+  const [name, setName] = useState('');
+  const [playing, setPlaying] = useState<RecordingItem | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
 
-export const DashboardPage: React.FC<DashboardPageProps> = ({
-  onOpenStudio,
-  onOpenRecordings,
-  onOpenSettings,
-  onQuickRecord,
-  onQuickLive,
-}) => {
-  const [recordings, setRecordings] = useState<RecordingItem[]>([]);
-  const [scenes, setScenes] = useState<Scene[]>([]);
-  const [settings, setSettings] = useState<AppSettings | null>(null);
-  const [diskSpace, setDiskSpace] = useState<DiskSpaceInfo | null>(null);
+  const load = () => {
+    window.electronAPI.recordings.getAll().then(setRecordings).catch(() => setRecordings([]));
+    window.electronAPI.projects.list().then(setProjects).catch(() => undefined);
+    window.electronAPI.system.getDiskSpace().then(setDisk).catch(() => undefined);
+    window.electronAPI.settings.get().then((s) => setName(s.lectureInfo?.professorName ?? '')).catch(() => undefined);
+  };
+  useEffect(load, []);
 
-  useEffect(() => {
-    if (window.electronAPI) {
-      window.electronAPI.recordings.getAll().then((r) => setRecordings(r));
-      window.electronAPI.scenes.getAll().then((s) => setScenes(s));
-      window.electronAPI.settings.get().then((set) => setSettings(set));
-      window.electronAPI.system.getDiskSpace().then((d) => setDiskSpace(d));
-    }
-  }, []);
+  const stats = useMemo(() => {
+    const list = recordings ?? [];
+    return {
+      count: list.length,
+      seconds: list.reduce((n, r) => n + (r.durationSec || 0), 0),
+      bytes: list.reduce((n, r) => n + (r.fileSize || 0), 0),
+      edited: projects.filter((p) => p.exportCount > 0).length,
+      exports: projects.reduce((n, p) => n + p.exportCount, 0),
+    };
+  }, [recordings, projects]);
 
-  const formatFileSize = (bytes: number) => {
-    if (!bytes) return '0 MB';
-    const mb = bytes / (1024 * 1024);
-    if (mb < 1000) return `${mb.toFixed(1)} MB`;
-    return `${(mb / 1024).toFixed(2)} GB`;
+  const importVideo = async () => {
+    if (!ed.project) await ed.createProject('Imported video');
+    nav.go('editor');
+    await ed.importMedia();
   };
 
-  const formatDuration = (seconds: number) => {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return `${m}:${s.toString().padStart(2, '0')}`;
-  };
-
-  const freeGb = diskSpace ? (diskSpace.freeBytes / (1024 * 1024 * 1024)).toFixed(1) : '64.2';
-  const totalGb = diskSpace ? (diskSpace.totalBytes / (1024 * 1024 * 1024)).toFixed(0) : '476';
-  const usedPercent = diskSpace
-    ? Math.round(((diskSpace.totalBytes - diskSpace.freeBytes) / diskSpace.totalBytes) * 100)
-    : 45;
+  const diskKnown = !!disk && disk.totalBytes > 0;
+  const usedPct = diskKnown ? Math.round(((disk!.totalBytes - disk!.freeBytes) / disk!.totalBytes) * 100) : 0;
 
   return (
-    <div className="flex flex-col h-screen w-screen bg-[#0c0d10] text-gray-100 overflow-y-auto select-none">
-      {/* Top Header */}
-      <header className="h-16 bg-[#12141b] border-b border-[#202534] flex items-center justify-between px-8 z-10 sticky top-0 backdrop-blur-md">
-        <BrandMark size="md" />
-
-        <div className="flex items-center gap-3">
-          <button
-            onClick={onOpenRecordings}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#181b24] hover:bg-[#222736] text-gray-300 hover:text-white border border-[#272d3e] text-xs font-medium transition-colors"
-          >
-            <Film className="w-4 h-4 text-blue-400" />
-            <span>Recordings Library</span>
-          </button>
-
-          <button
-            onClick={onOpenSettings}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#181b24] hover:bg-[#222736] text-gray-300 hover:text-white border border-[#272d3e] text-xs font-medium transition-colors"
-          >
-            <Settings className="w-4 h-4 text-gray-400" />
-            <span>Settings</span>
-          </button>
-
-          <button
-            onClick={onOpenStudio}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-lg shadow-blue-600/30 transition-all hover:scale-[1.02]"
-          >
-            <span>Open Studio</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
-      </header>
-
-      {/* Hero Quick Launch Section */}
-      <main className="flex-1 p-8 max-w-6xl mx-auto w-full flex flex-col gap-8">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Studio Dashboard</h1>
-          <p className="text-gray-400 text-xs mt-1">
-            Capture your screen, draw live annotations, record lectures and stream to YouTube Live.
-          </p>
-        </div>
-
-        {/* 3 Main Action Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {/* Card 1: Studio Workspace */}
-          <div
-            onClick={onOpenStudio}
-            className="group relative bg-[#14161f] hover:bg-[#181b26] border border-[#262b3c] hover:border-blue-500/50 rounded-2xl p-6 cursor-pointer shadow-xl transition-all hover:-translate-y-1 flex flex-col justify-between"
-          >
-            <div>
-              <div className="w-11 h-11 rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <Video className="w-5 h-5" />
-              </div>
-              <h2 className="text-base font-semibold text-white group-hover:text-blue-400 transition-colors">
-                New Studio Session
-              </h2>
-              <p className="text-gray-400 text-xs mt-1.5 leading-relaxed">
-                Open the studio to set up scenes, webcam, audio and drawing tools.
-              </p>
-            </div>
-            <div className="flex items-center gap-1.5 text-blue-400 font-medium text-xs mt-6">
-              <span>Enter Workspace</span>
-              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-            </div>
+    <div className="h-full overflow-y-auto">
+      <div className="max-w-6xl mx-auto px-8 py-8 space-y-8">
+        {/* A. Welcome */}
+        <section className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+          <div>
+            <p className="text-xs text-muted">KLH University · Aziznagar Campus</p>
+            <h1 className="text-2xl font-semibold tracking-tight text-white mt-1">Welcome{name ? `, ${name}` : ' to KLH Lecture Studio'}</h1>
+            <p className="text-sm text-muted mt-1">Record, stream, edit and caption your lectures in one place.</p>
           </div>
-
-          {/* Card 2: Start Screen Recording */}
-          <div
-            onClick={onQuickRecord}
-            className="group relative bg-[#14161f] hover:bg-[#181b26] border border-[#262b3c] hover:border-red-500/50 rounded-2xl p-6 cursor-pointer shadow-xl transition-all hover:-translate-y-1 flex flex-col justify-between"
-          >
-            <div>
-              <div className="w-11 h-11 rounded-xl bg-red-600/20 text-red-400 border border-red-500/30 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <div className="w-3.5 h-3.5 rounded-full bg-red-500 animate-pulse" />
-              </div>
-              <h2 className="text-base font-semibold text-white group-hover:text-red-400 transition-colors">
-                Start Screen Recording
-              </h2>
-              <p className="text-gray-400 text-xs mt-1.5 leading-relaxed">
-                Record lectures as MP4 with your voice, webcam and on-screen drawings.
-              </p>
-            </div>
-            <div className="flex items-center gap-1.5 text-red-400 font-medium text-xs mt-6">
-              <span>Record Lecture</span>
-              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-            </div>
-          </div>
-
-          {/* Card 3: YouTube Live */}
-          <div
-            onClick={onQuickLive}
-            className="group relative bg-[#14161f] hover:bg-[#181b26] border border-[#262b3c] hover:border-purple-500/50 rounded-2xl p-6 cursor-pointer shadow-xl transition-all hover:-translate-y-1 flex flex-col justify-between"
-          >
-            <div>
-              <div className="w-11 h-11 rounded-xl bg-purple-600/20 text-purple-400 border border-purple-500/30 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <Radio className="w-5 h-5" />
-              </div>
-              <h2 className="text-base font-semibold text-white group-hover:text-purple-400 transition-colors">
-                Start YouTube Live
-              </h2>
-              <p className="text-gray-400 text-xs mt-1.5 leading-relaxed">
-                Stream low-latency RTMPS video straight to YouTube Live with real-time health telemetry.
-              </p>
-            </div>
-            <div className="flex items-center gap-1.5 text-purple-400 font-medium text-xs mt-6">
-              <span>Go Live Stream</span>
-              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-            </div>
-          </div>
-        </div>
-
-        {/* System & Connection Status Banner */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {/* Status 1: Storage Indicator */}
-          <div className="bg-[#14161f] border border-[#262a36] rounded-2xl p-5 flex flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <HardDrive className="w-4 h-4 text-blue-400" />
-                <span className="font-semibold text-xs text-white">Storage Capacity</span>
-              </div>
-              <span className="text-[11px] font-mono text-gray-400">
-                {freeGb} GB Free of {totalGb} GB
-              </span>
-            </div>
-
-            <div className="w-full h-2.5 bg-[#1b1e2b] rounded-full overflow-hidden my-3 p-0.5 border border-[#262c3e]">
-              <div
-                className={`h-full rounded-full transition-all ${
-                  usedPercent > 90 ? 'bg-red-500' : 'bg-gradient-to-r from-blue-500 to-indigo-500'
-                }`}
-                style={{ width: `${usedPercent}%` }}
-              />
-            </div>
-
-            <div className="flex items-center justify-between text-[11px] text-gray-500">
-              <span className="truncate max-w-[280px]">Dest: {settings?.recordingDir}</span>
-              <span>{usedPercent}% Used</span>
-            </div>
-          </div>
-
-          {/* Status 2: YouTube Live Connection Health */}
-          <div className="bg-[#14161f] border border-[#262a36] rounded-2xl p-5 flex flex-col justify-between">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Radio className="w-4 h-4 text-red-400" />
-                <span className="font-semibold text-xs text-white">YouTube Broadcast Connection</span>
-              </div>
-              <span
-                className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
-                  settings?.youtubeStreamKey
-                    ? 'bg-green-500/20 text-green-400 border border-green-500/30'
-                    : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                }`}
-              >
-                {settings?.youtubeStreamKey ? 'Configured & Encrypted' : 'Stream Key Missing'}
-              </span>
-            </div>
-
-            <p className="text-[11px] text-gray-400 my-2">
-              {settings?.youtubeStreamKey
-                ? 'Ready to broadcast live via RTMPS to YouTube Live ingest server.'
-                : 'Configure your YouTube stream key in Settings to enable direct one-click broadcasting.'}
-            </p>
-
-            <div className="flex items-center justify-between pt-1">
-              <span className="text-[10px] text-gray-500 font-mono">rtmps://a.rtmp.youtube.com/live2</span>
-              <button
-                onClick={onOpenSettings}
-                className="text-[11px] text-blue-400 hover:underline"
-              >
-                Configure
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Recent Recordings Section */}
-        <div className="flex flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Film className="w-4 h-4 text-blue-400" />
-              <h2 className="text-sm font-semibold text-white">Recent Recordings</h2>
-            </div>
-            <button
-              onClick={onOpenRecordings}
-              className="text-xs text-blue-400 hover:underline flex items-center gap-1"
-            >
-              <span>View All ({recordings.length})</span>
-              <ArrowRight className="w-3 h-3" />
+          <div className="flex gap-2">
+            <button className="btn-primary !h-9 !px-4" onClick={() => nav.openStudio()}>
+              <Video className="w-4 h-4" /> Start recording
+            </button>
+            <button className="btn !h-9 !px-4" onClick={() => nav.openStudio({ openLive: true })}>
+              <Radio className="w-4 h-4" /> Go live
+            </button>
+            <button className="btn !h-9 !px-4" onClick={() => nav.go('editor')}>
+              <Clapperboard className="w-4 h-4" /> Video editor
             </button>
           </div>
+        </section>
 
-          {recordings.length === 0 ? (
-            <div className="bg-[#14161f] border border-[#242938] rounded-2xl p-8 flex flex-col items-center justify-center text-gray-500 text-xs gap-2">
-              <p>No video recordings yet.</p>
-              <button
-                onClick={onQuickRecord}
-                className="text-blue-400 hover:underline"
-              >
-                Start your first screen recording
+        {/* B. Quick actions */}
+        <section>
+          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted mb-3">Quick actions</h2>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+            <QuickAction icon={<Monitor />} title="Record screen" hint="Full-screen scene" onClick={() => nav.openStudio({ sceneName: 'Full Screen' })} />
+            <QuickAction icon={<MonitorPlay />} title="Screen + webcam" hint="Picture-in-picture" onClick={() => nav.openStudio({ sceneName: 'Screen + Webcam PiP' })} />
+            <QuickAction icon={<Camera />} title="Webcam talk" hint="Presenter camera" onClick={() => nav.openStudio({ sceneName: 'Webcam Presentation' })} />
+            <QuickAction icon={<Radio />} title="YouTube Live" hint="Stream this class" accent="text-emerald-400" onClick={() => nav.openStudio({ openLive: true })} />
+            <QuickAction icon={<Upload />} title="Import video" hint="Edit any MP4 or MOV" onClick={importVideo} />
+            <QuickAction icon={<Scissors />} title="Video editor" hint="Trim, titles, captions" onClick={() => nav.go('editor')} />
+          </div>
+        </section>
+
+        {/* C. Statistics */}
+        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <Stat icon={<Film />} label="Recordings" value={recordings ? String(stats.count) : '–'} />
+          <Stat icon={<Clock />} label="Recorded time" value={recordings ? formatHours(stats.seconds) : '–'} />
+          <Stat icon={<Clapperboard />} label="Videos edited" value={String(stats.edited)} sub={stats.exports ? `${stats.exports} export${stats.exports > 1 ? 's' : ''}` : 'No exports yet'} />
+          <Stat icon={<HardDrive />} label="Storage used by lectures" value={recordings ? formatBytes(stats.bytes) : '–'} />
+        </section>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* D. Recent recordings */}
+          <section className="lg:col-span-2 panel overflow-hidden">
+            <div className="panel-header">
+              <span>Recent recordings</span>
+              <button className="normal-case tracking-normal text-blue-400 hover:text-blue-300 font-medium" onClick={() => nav.go('recordings')}>
+                View all
               </button>
             </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {recordings.slice(0, 3).map((item) => (
-                <div
-                  key={item.id}
-                  onClick={onOpenRecordings}
-                  className="bg-[#14161f] border border-[#242938] hover:border-[#373e54] rounded-2xl overflow-hidden cursor-pointer shadow-lg group transition-all"
-                >
-                  <div className="aspect-video bg-[#090a0e] relative flex items-center justify-center overflow-hidden">
-                    {item.thumbnailPath ? (
-                      <img src={item.thumbnailPath} alt="" className="w-full h-full object-cover" />
-                    ) : (
-                      <Film className="w-8 h-8 text-gray-700" />
-                    )}
-                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                      <div className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center shadow">
-                        <Play className="w-4 h-4 fill-current ml-0.5" />
-                      </div>
+            {recordings && recordings.length === 0 ? (
+              <div className="p-8 text-center text-xs text-muted">
+                No recordings yet.{' '}
+                <button className="text-blue-400 hover:underline" onClick={() => nav.openStudio()}>
+                  Record your first lecture
+                </button>
+              </div>
+            ) : (
+              <ul className="divide-y divide-ink-600/60">
+                {(recordings ?? []).slice(0, 6).map((r) => (
+                  <li key={r.id} className="flex items-center gap-3 px-3 py-2.5">
+                    <button className="relative w-28 aspect-video rounded-md bg-black overflow-hidden shrink-0 group" onClick={() => setPlaying(r)} title="Play">
+                      {r.thumbnailPath?.startsWith('data:') && <img src={r.thumbnailPath} alt="" className="w-full h-full object-cover" />}
+                      <span className="absolute inset-0 hidden group-hover:flex items-center justify-center bg-black/40">
+                        <Play className="w-5 h-5 text-white fill-current" />
+                      </span>
+                      <span className="absolute bottom-1 right-1 px-1 rounded bg-black/75 text-[9px] font-mono-numbers">{formatDuration(r.durationSec)}</span>
+                    </button>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-medium text-gray-100 truncate">{r.title}</p>
+                      <p className="text-[11px] text-muted mt-0.5">
+                        {formatDate(r.createdAt)} · {r.resolution} · {formatBytes(r.fileSize)}
+                      </p>
                     </div>
-                    <div className="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/80 text-[10px] text-gray-200 font-mono">
-                      {formatDuration(item.durationSec)}
+                    <div className="flex items-center gap-1">
+                      <button className="btn !h-7" onClick={() => nav.editRecording(r.id)}>
+                        <Scissors className="w-3.5 h-3.5" /> Edit
+                      </button>
+                      <button className="icon-btn" title="Play" onClick={() => setPlaying(r)}>
+                        <Play className="w-4 h-4" />
+                      </button>
+                      {confirmDelete === r.id ? (
+                        <button
+                          className="btn-danger !h-7"
+                          onClick={async () => {
+                            await window.electronAPI.recordings.delete(r.id);
+                            setConfirmDelete(null);
+                            load();
+                          }}
+                        >
+                          Delete file?
+                        </button>
+                      ) : (
+                        <button className="icon-btn hover:!text-red-300" title="Delete recording" onClick={() => setConfirmDelete(r.id)}>
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
                     </div>
-                  </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
-                  <div className="p-3">
-                    <h3 className="font-medium text-xs text-gray-200 truncate group-hover:text-white" title={item.title}>
-                      {item.title}
-                    </h3>
-                    <div className="flex items-center justify-between text-[10px] text-gray-500 mt-1 font-mono">
-                      <span>{new Date(item.createdAt).toLocaleDateString()}</span>
-                      <span>{formatFileSize(item.fileSize)}</span>
-                    </div>
+          <div className="space-y-6">
+            {/* E. Storage */}
+            <section className="panel p-4 space-y-3">
+              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted flex items-center gap-1.5">
+                <HardDrive className="w-3.5 h-3.5" /> Recording drive
+              </h2>
+              {diskKnown ? (
+                <>
+                  <div className="h-2 rounded-full bg-ink-950 overflow-hidden">
+                    <div className={`h-full rounded-full ${usedPct > 90 ? 'bg-red-500' : usedPct > 75 ? 'bg-amber-500' : 'bg-blue-600'}`} style={{ width: `${usedPct}%` }} />
                   </div>
-                </div>
-              ))}
-            </div>
-          )}
+                  <dl className="grid grid-cols-3 text-center">
+                    <div>
+                      <dt className="text-[10px] text-muted">Total</dt>
+                      <dd className="text-xs text-gray-100 font-mono-numbers">{formatBytes(disk!.totalBytes)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[10px] text-muted">Used</dt>
+                      <dd className="text-xs text-gray-100 font-mono-numbers">{formatBytes(disk!.totalBytes - disk!.freeBytes)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-[10px] text-muted">Free</dt>
+                      <dd className="text-xs text-gray-100 font-mono-numbers">{formatBytes(disk!.freeBytes)}</dd>
+                    </div>
+                  </dl>
+                  <p className="text-[10px] text-muted">About {formatHours((disk!.freeBytes * 8) / (5000 * 1000))} of 1080p lectures fit in the free space.</p>
+                </>
+              ) : (
+                <p className="text-xs text-muted">Disk space is unavailable for the recording folder.</p>
+              )}
+            </section>
+
+            {/* Recent projects */}
+            <section className="panel overflow-hidden">
+              <div className="panel-header">
+                <span>Recent projects</span>
+              </div>
+              {projects.length === 0 ? (
+                <p className="p-4 text-xs text-muted">Edited projects will appear here.</p>
+              ) : (
+                <ul className="divide-y divide-ink-600/60">
+                  {projects.slice(0, 5).map((p) => (
+                    <li key={p.id}>
+                      <button
+                        className="w-full flex items-center gap-2.5 px-3 py-2 text-left hover:bg-ink-700/60"
+                        onClick={async () => {
+                          await ed.openProject(p.id);
+                          nav.go('editor');
+                        }}
+                      >
+                        <div className="w-14 aspect-video rounded bg-black overflow-hidden shrink-0">{p.thumbnail && <img src={p.thumbnail} alt="" className="w-full h-full object-cover" />}</div>
+                        <div className="min-w-0">
+                          <p className="text-xs text-gray-100 truncate">{p.name}</p>
+                          <p className="text-[10px] text-muted">
+                            {formatDuration(p.durationSec)} · {formatDate(p.updatedAt)}
+                          </p>
+                        </div>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
         </div>
-      </main>
+      </div>
+
+      {playing && (
+        <div className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-8" onClick={() => setPlaying(null)}>
+          <div className="panel w-full max-w-4xl overflow-hidden" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between px-4 h-11 border-b border-ink-600">
+              <span className="text-sm font-medium text-white truncate">{playing.title}</span>
+              <button className="icon-btn" onClick={() => setPlaying(null)}>
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <video src={mediaUrl(playing.filePath)} controls autoPlay className="w-full aspect-video bg-black" />
+          </div>
+        </div>
+      )}
     </div>
   );
 };
+
+const QuickAction: React.FC<{ icon: React.ReactElement; title: string; hint: string; onClick: () => void; accent?: string }> = ({ icon, title, hint, onClick, accent }) => (
+  <button onClick={onClick} className="panel p-3.5 text-left hover:border-blue-500/50 hover:bg-ink-700/60 transition-colors group">
+    <span className={`w-9 h-9 rounded-lg bg-ink-700 group-hover:bg-ink-600 flex items-center justify-center ${accent ?? 'text-blue-400'}`}>
+      {React.cloneElement(icon as React.ReactElement<{ className?: string }>, { className: 'w-4.5 h-4.5' })}
+    </span>
+    <span className="block mt-3 text-xs font-semibold text-gray-100">{title}</span>
+    <span className="block text-[11px] text-muted">{hint}</span>
+  </button>
+);
+
+const Stat: React.FC<{ icon: React.ReactElement; label: string; value: string; sub?: string }> = ({ icon, label, value, sub }) => (
+  <div className="panel p-4 flex items-center gap-3">
+    <span className="w-10 h-10 rounded-lg bg-ink-700 text-blue-400 flex items-center justify-center">
+      {React.cloneElement(icon as React.ReactElement<{ className?: string }>, { className: 'w-5 h-5' })}
+    </span>
+    <div>
+      <p className="text-lg font-semibold text-white leading-tight">{value}</p>
+      <p className="text-[11px] text-muted">{label}</p>
+      {sub && <p className="text-[10px] text-muted/80">{sub}</p>}
+    </div>
+  </div>
+);

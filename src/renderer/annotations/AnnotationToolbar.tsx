@@ -156,7 +156,7 @@ export const AnnotationToolbar: React.FC<AnnotationToolbarProps> = ({
   return (
     <div
       className={`flex items-center gap-1.5 px-2 py-1.5 rounded-2xl text-xs select-none border shadow-2xl backdrop-blur-md ${
-        floating ? 'bg-[#11131a]/95 border-white/10' : 'bg-[#14161f]/95 border-[#2b3040]'
+        floating ? 'bg-ink-900/95 border-white/10' : 'bg-ink-800/95 border-ink-500'
       }`}
     >
       {floating ? (
@@ -228,7 +228,7 @@ export const AnnotationToolbar: React.FC<AnnotationToolbarProps> = ({
           <span className="w-5 h-5 rounded-full border-2 border-white/80 shadow" style={{ backgroundColor: color }} />
         </button>
         {paletteOpen && (
-          <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 z-50 p-2 rounded-xl bg-[#11131a] border border-white/10 shadow-2xl grid grid-cols-5 gap-1.5 w-max">
+          <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 z-50 p-2 rounded-xl bg-ink-900 border border-white/10 shadow-2xl grid grid-cols-5 gap-1.5 w-max">
             {PRESET_COLORS.map((c) => (
               <button
                 key={c}

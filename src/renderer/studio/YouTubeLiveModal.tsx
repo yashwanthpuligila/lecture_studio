@@ -75,9 +75,9 @@ export const YouTubeLiveModal: React.FC<YouTubeLiveModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-in fade-in duration-150">
-      <div className="bg-[#14161f] border border-[#2b3040] rounded-2xl w-full max-w-xl flex flex-col shadow-2xl overflow-hidden text-xs">
+      <div className="bg-ink-800 border border-ink-500 rounded-2xl w-full max-w-xl flex flex-col shadow-2xl overflow-hidden text-xs">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#242938]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-ink-500">
           <div className="flex items-center gap-2.5">
             <Radio className={`w-5 h-5 ${isLive ? 'text-red-500 animate-pulse' : 'text-blue-400'}`} />
             <div>
@@ -87,7 +87,7 @@ export const YouTubeLiveModal: React.FC<YouTubeLiveModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-[#202534]"
+            className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-ink-600"
           >
             <X className="w-4 h-4" />
           </button>
@@ -102,7 +102,7 @@ export const YouTubeLiveModal: React.FC<YouTubeLiveModalProps> = ({
                 ? 'bg-red-500/10 border-red-500/30 text-red-200'
                 : isConnecting
                 ? 'bg-amber-500/10 border-amber-500/30 text-amber-200'
-                : 'bg-[#181b26] border-[#252b3d] text-gray-300'
+                : 'bg-ink-700 border-ink-500 text-gray-300'
             }`}
           >
             <div className="flex items-center gap-2.5">
@@ -158,7 +158,7 @@ export const YouTubeLiveModal: React.FC<YouTubeLiveModalProps> = ({
                 disabled={isLive || isConnecting}
                 onChange={(e) => onUpdateStreamKey(e.target.value)}
                 placeholder="xxxx-xxxx-xxxx-xxxx-xxxx"
-                className="w-full bg-[#10121a] border border-[#282d3e] rounded-lg px-3 py-2 pr-10 text-gray-200 font-mono focus:outline-none focus:border-blue-500 disabled:opacity-50"
+                className="w-full bg-ink-900 border border-ink-500 rounded-lg px-3 py-2 pr-10 text-gray-200 font-mono focus:outline-none focus:border-blue-500 disabled:opacity-50"
               />
               <button
                 type="button"
@@ -181,19 +181,19 @@ export const YouTubeLiveModal: React.FC<YouTubeLiveModalProps> = ({
               value={streamTitle}
               disabled={isLive || isConnecting}
               onChange={(e) => setStreamTitle(e.target.value)}
-              className="bg-[#10121a] border border-[#282d3e] rounded-lg px-3 py-2 text-gray-200 focus:outline-none focus:border-blue-500 disabled:opacity-50"
+              className="bg-ink-900 border border-ink-500 rounded-lg px-3 py-2 text-gray-200 focus:outline-none focus:border-blue-500 disabled:opacity-50"
             />
           </div>
 
           {/* Encoder Configuration */}
-          <div className="grid grid-cols-2 gap-3 bg-[#181b26] p-3 rounded-xl border border-[#252b3d]">
+          <div className="grid grid-cols-2 gap-3 bg-ink-700 p-3 rounded-xl border border-ink-500">
             <div>
               <label className="text-gray-400 text-[10px]">Target Bitrate</label>
               <select
                 value={bitrate}
                 disabled={isLive || isConnecting}
                 onChange={(e) => setBitrate(parseInt(e.target.value, 10))}
-                className="w-full bg-[#10121a] border border-[#2a3042] rounded px-2 py-1.5 text-gray-200 mt-1"
+                className="w-full bg-ink-900 border border-ink-500 rounded px-2 py-1.5 text-gray-200 mt-1"
               >
                 <option value={3000}>3000 kbps (720p30 / Low bandwidth)</option>
                 <option value={4500}>4500 kbps (1080p60 Standard)</option>
@@ -208,7 +208,7 @@ export const YouTubeLiveModal: React.FC<YouTubeLiveModalProps> = ({
                 value={fps}
                 disabled={isLive || isConnecting}
                 onChange={(e) => setFps(parseInt(e.target.value, 10))}
-                className="w-full bg-[#10121a] border border-[#2a3042] rounded px-2 py-1.5 text-gray-200 mt-1"
+                className="w-full bg-ink-900 border border-ink-500 rounded px-2 py-1.5 text-gray-200 mt-1"
               >
                 <option value={60}>60 FPS (Ultra Smooth)</option>
                 <option value={30}>30 FPS (Standard)</option>
@@ -218,10 +218,10 @@ export const YouTubeLiveModal: React.FC<YouTubeLiveModalProps> = ({
         </div>
 
         {/* Footer controls */}
-        <div className="px-6 py-4 bg-[#10121a] border-t border-[#242938] flex items-center justify-between">
+        <div className="px-6 py-4 bg-ink-900 border-t border-ink-500 flex items-center justify-between">
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-lg text-gray-400 hover:text-white hover:bg-[#1f2434] transition-colors"
+            className="px-4 py-2 rounded-lg text-gray-400 hover:text-white hover:bg-ink-600 transition-colors"
           >
             Close
           </button>

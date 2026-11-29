@@ -80,25 +80,25 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
 
   if (!settings) {
     return (
-      <div className="flex h-screen w-screen bg-[#0c0d10] items-center justify-center text-gray-400">
+      <div className="flex h-full w-full bg-ink-950 items-center justify-center text-gray-400">
         <RefreshCw className="w-6 h-6 animate-spin text-blue-400" />
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col h-screen w-screen bg-[#0c0d10] text-gray-100 overflow-hidden select-none text-xs">
+    <div className="flex flex-col h-full w-full bg-ink-950 text-gray-100 overflow-hidden select-none text-xs">
       {/* Top Bar */}
-      <header className="h-14 bg-[#12141a] border-b border-[#202534] flex items-center justify-between px-6 z-10">
+      <header className="h-14 bg-ink-900 border-b border-ink-600 flex items-center justify-between px-6 z-10">
         <div className="flex items-center gap-3">
           <button
             onClick={onBackToStudio}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#1a1e2b] hover:bg-[#252b3d] text-gray-300 hover:text-white border border-[#2c3347] font-medium transition-colors"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-ink-700 hover:bg-ink-500 text-gray-300 hover:text-white border border-ink-500 font-medium transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Studio Workspace</span>
           </button>
-          <div className="h-4 w-[1px] bg-[#292f42]" />
+          <div className="h-4 w-[1px] bg-ink-500" />
           <div className="flex items-center gap-2 text-white font-semibold text-sm">
             <Settings className="w-4 h-4 text-blue-400" />
             <span>Application Settings</span>
@@ -117,13 +117,13 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
       {/* Main Container */}
       <div className="flex-1 flex overflow-hidden">
         {/* Left Navigation Tabs */}
-        <div className="w-60 bg-[#12141b] border-r border-[#202534] p-3 flex flex-col gap-1">
+        <div className="w-60 bg-ink-900 border-r border-ink-600 p-3 flex flex-col gap-1">
           <button
             onClick={() => setActiveTab('video')}
             className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-medium text-left transition-colors ${
               activeTab === 'video'
                 ? 'bg-blue-600/20 text-blue-400 border border-blue-500/40'
-                : 'text-gray-400 hover:text-white hover:bg-[#181b24]'
+                : 'text-gray-400 hover:text-white hover:bg-ink-800'
             }`}
           >
             <Sliders className="w-4 h-4" />
@@ -135,7 +135,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
             className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-medium text-left transition-colors ${
               activeTab === 'audio'
                 ? 'bg-blue-600/20 text-blue-400 border border-blue-500/40'
-                : 'text-gray-400 hover:text-white hover:bg-[#181b24]'
+                : 'text-gray-400 hover:text-white hover:bg-ink-800'
             }`}
           >
             <Mic className="w-4 h-4" />
@@ -147,7 +147,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
             className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-medium text-left transition-colors ${
               activeTab === 'youtube'
                 ? 'bg-blue-600/20 text-blue-400 border border-blue-500/40'
-                : 'text-gray-400 hover:text-white hover:bg-[#181b24]'
+                : 'text-gray-400 hover:text-white hover:bg-ink-800'
             }`}
           >
             <Radio className="w-4 h-4" />
@@ -159,7 +159,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
             className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-medium text-left transition-colors ${
               activeTab === 'shortcuts'
                 ? 'bg-blue-600/20 text-blue-400 border border-blue-500/40'
-                : 'text-gray-400 hover:text-white hover:bg-[#181b24]'
+                : 'text-gray-400 hover:text-white hover:bg-ink-800'
             }`}
           >
             <Keyboard className="w-4 h-4" />
@@ -171,7 +171,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
             className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-medium text-left transition-colors ${
               activeTab === 'obs'
                 ? 'bg-blue-600/20 text-blue-400 border border-blue-500/40'
-                : 'text-gray-400 hover:text-white hover:bg-[#181b24]'
+                : 'text-gray-400 hover:text-white hover:bg-ink-800'
             }`}
           >
             <HardDrive className="w-4 h-4" />
@@ -183,7 +183,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
             className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl font-medium text-left transition-colors ${
               activeTab === 'branding'
                 ? 'bg-blue-600/20 text-blue-400 border border-blue-500/40'
-                : 'text-gray-400 hover:text-white hover:bg-[#181b24]'
+                : 'text-gray-400 hover:text-white hover:bg-ink-800'
             }`}
           >
             <ShieldCheck className="w-4 h-4" />
@@ -203,7 +203,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
 
               {/* Detected hardware + one-click recommended settings */}
               {hardware && (
-                <div className="bg-[#14161f] border border-[#242938] rounded-2xl p-5 flex items-start justify-between gap-4">
+                <div className="bg-ink-800 border border-ink-500 rounded-2xl p-5 flex items-start justify-between gap-4">
                   <div className="flex flex-col gap-1.5 min-w-0">
                     <div className="flex items-center gap-2 text-white font-semibold">
                       <Cpu className="w-4 h-4 text-emerald-400" />
@@ -233,7 +233,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
               )}
 
               {/* Recording Profile Selector */}
-              <div className="bg-[#14161f] border border-[#242938] rounded-2xl p-5 flex flex-col gap-4">
+              <div className="bg-ink-800 border border-ink-500 rounded-2xl p-5 flex flex-col gap-4">
                 <div className="flex items-center gap-2 text-white font-semibold">
                   <Sliders className="w-4 h-4 text-blue-400" />
                   <span>Recording Profile</span>
@@ -255,7 +255,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
                     className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
                       settings.recordingProfile === 'balanced'
                         ? 'bg-blue-600/15 border-blue-500 text-white'
-                        : 'bg-[#10121a] border-[#222736] text-gray-400 hover:border-[#32394e]'
+                        : 'bg-ink-900 border-ink-600 text-gray-400 hover:border-ink-500'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
@@ -285,7 +285,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
                     className={`p-3.5 rounded-xl border cursor-pointer transition-all ${
                       settings.recordingProfile === 'high'
                         ? 'bg-blue-600/15 border-blue-500 text-white'
-                        : 'bg-[#10121a] border-[#222736] text-gray-400 hover:border-[#32394e]'
+                        : 'bg-ink-900 border-ink-600 text-gray-400 hover:border-ink-500'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
@@ -317,7 +317,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
                           height: val === '4k' ? 2160 : val === '720p' ? 720 : 1080,
                         });
                       }}
-                      className="bg-[#10121a] border border-[#2b3142] rounded-xl px-2.5 py-1.5 text-gray-200 text-xs"
+                      className="bg-ink-900 border border-ink-500 rounded-xl px-2.5 py-1.5 text-gray-200 text-xs"
                     >
                       <option value="1080p">1080p (1920 x 1080)</option>
                       <option value="720p">720p (1280 x 720 Fallback)</option>
@@ -336,7 +336,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
                           fps: parseInt(e.target.value, 10) as any,
                         })
                       }
-                      className="bg-[#10121a] border border-[#2b3142] rounded-xl px-2.5 py-1.5 text-gray-200 text-xs"
+                      className="bg-ink-900 border border-ink-500 rounded-xl px-2.5 py-1.5 text-gray-200 text-xs"
                     >
                       <option value={30}>30 FPS (Standard)</option>
                       <option value={60}>60 FPS (Ultra Smooth)</option>
@@ -358,14 +358,14 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
                           videoBitrateKbps: parseInt(e.target.value, 10) || 5000,
                         })
                       }
-                      className="bg-[#10121a] border border-[#2b3142] rounded-xl px-2.5 py-1.5 text-gray-200 text-xs"
+                      className="bg-ink-900 border border-ink-500 rounded-xl px-2.5 py-1.5 text-gray-200 text-xs"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Hardware Video Encoder Selection */}
-              <div className="bg-[#14161f] border border-[#242938] rounded-2xl p-5 flex flex-col gap-4">
+              <div className="bg-ink-800 border border-ink-500 rounded-2xl p-5 flex flex-col gap-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-white font-semibold">
                     <Cpu className="w-4 h-4 text-purple-400" />
@@ -387,7 +387,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
                   <select
                     value={settings.selectedEncoderId}
                     onChange={(e) => setSettings({ ...settings, selectedEncoderId: e.target.value })}
-                    className="bg-[#10121a] border border-[#2b3142] rounded-xl px-3 py-2 text-gray-200"
+                    className="bg-ink-900 border border-ink-500 rounded-xl px-3 py-2 text-gray-200"
                   >
                     {availableEncoders.map((encoder) => (
                       <option
@@ -408,13 +408,13 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
               </div>
 
               {/* Optimizations & Window Behavior */}
-              <div className="bg-[#14161f] border border-[#242938] rounded-2xl p-5 flex flex-col gap-4">
+              <div className="bg-ink-800 border border-ink-500 rounded-2xl p-5 flex flex-col gap-4">
                 <div className="flex items-center gap-2 text-white font-semibold">
                   <Zap className="w-4 h-4 text-amber-400" />
                   <span>Performance & Screen Capture Settings</span>
                 </div>
 
-                <div className="flex items-center justify-between p-3.5 bg-[#181b26] rounded-xl border border-[#252a3a]">
+                <div className="flex items-center justify-between p-3.5 bg-ink-700 rounded-xl border border-ink-500">
                   <div>
                     <span className="font-semibold text-gray-200 text-xs">Intel Core i3 / Low-End Optimization Mode</span>
                     <p className="text-gray-500 text-[11px] mt-0.5">
@@ -429,7 +429,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
                   />
                 </div>
 
-                <div className="flex items-center justify-between p-3.5 bg-[#181b26] rounded-xl border border-[#252a3a]">
+                <div className="flex items-center justify-between p-3.5 bg-ink-700 rounded-xl border border-ink-500">
                   <div>
                     <span className="font-semibold text-gray-200 text-xs">Auto-Minimize Studio on Recording Start</span>
                     <p className="text-gray-500 text-[11px] mt-0.5">
@@ -445,7 +445,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
                 </div>
 
                 {/* Storage Destination */}
-                <div className="flex flex-col gap-1.5 pt-3 border-t border-[#1e2330]">
+                <div className="flex flex-col gap-1.5 pt-3 border-t border-ink-600">
                   <div className="flex items-center justify-between">
                     <label className="text-gray-300 font-medium">Recording Save Directory</label>
                     {diskSpace && (
@@ -459,11 +459,11 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
                       type="text"
                       readOnly
                       value={settings.recordingDir}
-                      className="flex-1 bg-[#10121a] border border-[#2b3142] rounded-xl px-3 py-2 text-gray-300 font-mono text-[11px]"
+                      className="flex-1 bg-ink-900 border border-ink-500 rounded-xl px-3 py-2 text-gray-300 font-mono text-[11px]"
                     />
                     <button
                       onClick={handleSelectFolder}
-                      className="flex items-center gap-1.5 px-3 py-2 bg-[#202534] hover:bg-[#2b3247] rounded-xl text-gray-200 font-medium transition-colors"
+                      className="flex items-center gap-1.5 px-3 py-2 bg-ink-600 hover:bg-ink-500 rounded-xl text-gray-200 font-medium transition-colors"
                     >
                       <Folder className="w-3.5 h-3.5" />
                       <span>Browse...</span>
@@ -482,13 +482,13 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
                 <p className="text-gray-500">Select default microphone and configure hardware filtering.</p>
               </div>
 
-              <div className="bg-[#14161f] border border-[#242938] rounded-2xl p-5 flex flex-col gap-4">
+              <div className="bg-ink-800 border border-ink-500 rounded-2xl p-5 flex flex-col gap-4">
                 <div className="flex flex-col gap-1.5">
                   <label className="text-gray-300 font-medium">Default Microphone</label>
                   <select
                     value={settings.defaultMicId}
                     onChange={(e) => setSettings({ ...settings, defaultMicId: e.target.value })}
-                    className="bg-[#10121a] border border-[#2b3142] rounded-xl px-3 py-2 text-gray-200"
+                    className="bg-ink-900 border border-ink-500 rounded-xl px-3 py-2 text-gray-200"
                   >
                     <option value="default">System Default Input</option>
                     {audioDevices.map((d) => (
@@ -499,7 +499,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
                   </select>
                 </div>
 
-                <div className="flex items-center justify-between gap-4 p-3 bg-[#181b26] rounded-xl border border-[#252a3a]">
+                <div className="flex items-center justify-between gap-4 p-3 bg-ink-700 rounded-xl border border-ink-500">
                   <div>
                     <span className="font-medium text-gray-200">Noise Suppression</span>
                     <p className="text-gray-500 text-[11px]">
@@ -512,7 +512,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
                       const level = e.target.value as NoiseSuppressionLevel;
                       setSettings({ ...settings, noiseSuppressionLevel: level, noiseSuppression: level !== 'off' });
                     }}
-                    className="bg-[#10121a] border border-[#2f3547] rounded-lg px-2 py-1.5 text-gray-200 text-xs focus:outline-none focus:border-blue-500"
+                    className="bg-ink-900 border border-ink-500 rounded-lg px-2 py-1.5 text-gray-200 text-xs focus:outline-none focus:border-blue-500"
                   >
                     <option value="off">Off</option>
                     <option value="standard">Standard</option>
@@ -520,7 +520,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
                   </select>
                 </div>
 
-                <div className="flex items-center justify-between p-3 bg-[#181b26] rounded-xl border border-[#252a3a]">
+                <div className="flex items-center justify-between p-3 bg-ink-700 rounded-xl border border-ink-500">
                   <div>
                     <span className="font-medium text-gray-200">Auto Volume</span>
                     <p className="text-gray-500 text-[11px]">Keeps your voice at an even level as you move closer to or away from the mic.</p>
@@ -533,7 +533,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
                   />
                 </div>
 
-                <div className="flex items-center justify-between p-3 bg-[#181b26] rounded-xl border border-[#252a3a]">
+                <div className="flex items-center justify-between p-3 bg-ink-700 rounded-xl border border-ink-500">
                   <div>
                     <span className="font-medium text-gray-200">Acoustic Echo Cancellation</span>
                     <p className="text-gray-500 text-[11px]">Prevents desktop speaker feedback from leaking into your microphone.</p>
@@ -557,7 +557,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
                 <p className="text-gray-500">Configure RTMPS ingest server and secure stream key.</p>
               </div>
 
-              <div className="bg-[#14161f] border border-[#242938] rounded-2xl p-5 flex flex-col gap-4">
+              <div className="bg-ink-800 border border-ink-500 rounded-2xl p-5 flex flex-col gap-4">
                 <div className="flex items-center gap-2 p-3 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-300">
                   <ShieldCheck className="w-5 h-5 flex-shrink-0" />
                   <span>
@@ -571,7 +571,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
                     type="text"
                     value={settings.youtubeRtmpUrl}
                     onChange={(e) => setSettings({ ...settings, youtubeRtmpUrl: e.target.value })}
-                    className="bg-[#10121a] border border-[#2b3142] rounded-xl px-3 py-2 text-gray-200 font-mono"
+                    className="bg-ink-900 border border-ink-500 rounded-xl px-3 py-2 text-gray-200 font-mono"
                   />
                 </div>
 
@@ -583,7 +583,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
                       value={settings.youtubeStreamKey}
                       onChange={(e) => setSettings({ ...settings, youtubeStreamKey: e.target.value })}
                       placeholder="xxxx-xxxx-xxxx-xxxx-xxxx"
-                      className="w-full bg-[#10121a] border border-[#2b3142] rounded-xl px-3 py-2 pr-10 text-gray-200 font-mono"
+                      className="w-full bg-ink-900 border border-ink-500 rounded-xl px-3 py-2 pr-10 text-gray-200 font-mono"
                     />
                     <button
                       type="button"
@@ -606,11 +606,11 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
                 <p className="text-gray-500">Trigger actions from anywhere on your desktop while presenting.</p>
               </div>
 
-              <div className="bg-[#14161f] border border-[#242938] rounded-2xl p-5 flex flex-col gap-3 font-mono text-xs">
+              <div className="bg-ink-800 border border-ink-500 rounded-2xl p-5 flex flex-col gap-3 font-mono text-xs">
                 {Object.entries(settings.shortcuts || {}).map(([action, key]) => (
-                  <div key={action} className="flex items-center justify-between py-2 border-b border-[#1e2330]">
+                  <div key={action} className="flex items-center justify-between py-2 border-b border-ink-600">
                     <span className="text-gray-300 font-sans capitalize">{action.replace(/([A-Z])/g, ' $1')}</span>
-                    <span className="px-2.5 py-1 bg-[#10121a] rounded-lg border border-[#292f42] text-blue-400">
+                    <span className="px-2.5 py-1 bg-ink-900 rounded-lg border border-ink-500 text-blue-400">
                       {key}
                     </span>
                   </div>
@@ -629,8 +629,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
                 <p className="text-gray-500">Optionally control an external OBS Studio instance using WebSocket v5.</p>
               </div>
 
-              <div className="bg-[#14161f] border border-[#242938] rounded-2xl p-5 flex flex-col gap-4">
-                <div className="flex items-center justify-between p-3 bg-[#181b26] rounded-xl border border-[#252a3a]">
+              <div className="bg-ink-800 border border-ink-500 rounded-2xl p-5 flex flex-col gap-4">
+                <div className="flex items-center justify-between p-3 bg-ink-700 rounded-xl border border-ink-500">
                   <div>
                     <span className="font-medium text-gray-200">Enable OBS WebSocket Integration</span>
                     <p className="text-gray-500 text-[11px]">Sync scene triggers and recording controls with OBS Studio.</p>
@@ -649,7 +649,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
                     type="text"
                     value={settings.obsWebSocketUrl}
                     onChange={(e) => setSettings({ ...settings, obsWebSocketUrl: e.target.value })}
-                    className="bg-[#10121a] border border-[#2b3142] rounded-xl px-3 py-2 text-gray-200 font-mono"
+                    className="bg-ink-900 border border-ink-500 rounded-xl px-3 py-2 text-gray-200 font-mono"
                   />
                 </div>
 
@@ -660,7 +660,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({ onBackToStudio }) =>
                     value={settings.obsWebSocketPassword}
                     onChange={(e) => setSettings({ ...settings, obsWebSocketPassword: e.target.value })}
                     placeholder="OBS WebSocket server password..."
-                    className="bg-[#10121a] border border-[#2b3142] rounded-xl px-3 py-2 text-gray-200"
+                    className="bg-ink-900 border border-ink-500 rounded-xl px-3 py-2 text-gray-200"
                   />
                 </div>
               </div>

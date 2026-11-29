@@ -30,14 +30,14 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
   const isCpuHigh = metrics.cpuPercent > 70;
 
   return (
-    <div className="bg-[#12141c] border border-[#262c3e] rounded-xl p-4 flex flex-col gap-3 shadow-xl text-xs w-80">
+    <div className="bg-ink-900 border border-ink-500 rounded-xl p-4 flex flex-col gap-3 shadow-xl text-xs w-80">
       {/* Header */}
-      <div className="flex items-center justify-between pb-2 border-b border-[#212636]">
+      <div className="flex items-center justify-between pb-2 border-b border-ink-600">
         <div className="flex items-center gap-2 text-white font-semibold">
           <Activity className="w-4 h-4 text-emerald-400" />
           <span>Real-time Studio Telemetry</span>
         </div>
-        <button onClick={onClose} className="p-1 rounded text-gray-400 hover:text-white hover:bg-[#1f2434]">
+        <button onClick={onClose} className="p-1 rounded text-gray-400 hover:text-white hover:bg-ink-600">
           <X className="w-3.5 h-3.5" />
         </button>
       </div>
@@ -57,7 +57,7 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
       {/* Grid of Key Metrics */}
       <div className="grid grid-cols-2 gap-2 text-[11px]">
         {/* Metric 1: Capture FPS */}
-        <div className="bg-[#181c28] p-2 rounded-lg border border-[#262c3e] flex flex-col">
+        <div className="bg-ink-700 p-2 rounded-lg border border-ink-500 flex flex-col">
           <span className="text-gray-400 text-[10px]">Capture FPS</span>
           <div className="flex items-baseline gap-1 font-mono-numbers mt-0.5">
             <span className={`text-base font-bold ${isFpsDrop ? 'text-amber-400' : 'text-emerald-400'}`}>
@@ -68,7 +68,7 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
         </div>
 
         {/* Metric 2: Dropped Frames */}
-        <div className="bg-[#181c28] p-2 rounded-lg border border-[#262c3e] flex flex-col">
+        <div className="bg-ink-700 p-2 rounded-lg border border-ink-500 flex flex-col">
           <span className="text-gray-400 text-[10px]">Dropped Frames</span>
           <span className={`text-base font-bold font-mono-numbers mt-0.5 ${metrics.droppedFrames > 0 ? 'text-amber-400' : 'text-gray-200'}`}>
             {metrics.droppedFrames}
@@ -76,7 +76,7 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
         </div>
 
         {/* Metric 3: CPU Usage */}
-        <div className="bg-[#181c28] p-2 rounded-lg border border-[#262c3e] flex flex-col">
+        <div className="bg-ink-700 p-2 rounded-lg border border-ink-500 flex flex-col">
           <div className="flex items-center gap-1 text-gray-400 text-[10px]">
             <Cpu className="w-3 h-3 text-blue-400" />
             <span>Process CPU</span>
@@ -87,7 +87,7 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
         </div>
 
         {/* Metric 4: Process Memory */}
-        <div className="bg-[#181c28] p-2 rounded-lg border border-[#262c3e] flex flex-col">
+        <div className="bg-ink-700 p-2 rounded-lg border border-ink-500 flex flex-col">
           <div className="flex items-center gap-1 text-gray-400 text-[10px]">
             <HardDrive className="w-3 h-3 text-purple-400" />
             <span>Process RAM</span>
@@ -99,7 +99,7 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
       </div>
 
       {/* Source & Resolution Details */}
-      <div className="bg-[#181c28] p-2.5 rounded-lg border border-[#262c3e] flex flex-col gap-1.5 text-[11px]">
+      <div className="bg-ink-700 p-2.5 rounded-lg border border-ink-500 flex flex-col gap-1.5 text-[11px]">
         <div className="flex justify-between">
           <span className="text-gray-400">Active Source:</span>
           <span className="text-gray-200 font-medium truncate max-w-[170px]" title={metrics.selectedSource}>
@@ -117,7 +117,7 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
       </div>
 
       {/* Active Encoder & Acceleration */}
-      <div className="bg-[#181c28] p-2.5 rounded-lg border border-[#262c3e] flex flex-col gap-1 text-[11px]">
+      <div className="bg-ink-700 p-2.5 rounded-lg border border-ink-500 flex flex-col gap-1 text-[11px]">
         <div className="flex items-center justify-between">
           <span className="text-gray-400">Active Encoder:</span>
           <span className="text-emerald-400 font-semibold">{metrics.activeEncoder}</span>
@@ -133,7 +133,7 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
           <span className="text-gray-300 font-mono">{metrics.audioCaptureStatus}</span>
         </div>
         {metrics.fileSizeBytes > 0 && (
-          <div className="flex items-center justify-between pt-1 border-t border-[#232838]">
+          <div className="flex items-center justify-between pt-1 border-t border-ink-600">
             <span className="text-gray-400">Current File Size:</span>
             <span className="text-gray-200 font-mono">{formatFileSize(metrics.fileSizeBytes)}</span>
           </div>
@@ -141,7 +141,7 @@ export const PerformancePanel: React.FC<PerformancePanelProps> = ({
       </div>
 
       {/* Intel i3 / Low-End Laptop Optimization Toggle */}
-      <div className="flex items-center justify-between p-2.5 bg-[#1b1f2e] rounded-lg border border-blue-500/30">
+      <div className="flex items-center justify-between p-2.5 bg-ink-700 rounded-lg border border-blue-500/30">
         <div className="flex items-center gap-1.5">
           <Zap className="w-3.5 h-3.5 text-blue-400" />
           <div>

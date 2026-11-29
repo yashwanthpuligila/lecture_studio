@@ -14,6 +14,16 @@ import { registerIpcHandlers } from './ipc';
 import { OverlayManager } from './overlay/overlayManager';
 import { loadRendererPage, preloadPath } from './window/rendererPage';
 import { OverlayCommand, ShortcutAction } from '../shared/types';
+import { handleMediaProtocol, registerMediaScheme } from './editor/mediaProtocol';
+import { JobManager, killAllChildren } from './editor/jobManager';
+import { MediaProbe } from './editor/mediaProbe';
+import { ProjectStore } from './editor/projectStore';
+import { ExportService } from './editor/exportService';
+import { TranscriptionService } from './captions/transcriptionService';
+import { registerEditorIpc } from './ipc/editorIpc';
+
+// Custom schemes must be declared before the app is ready
+registerMediaScheme();
 
 // --- Critical Chromium Flags to Prevent Background / Occlusion Throttling ---
 // Without these, Windows minimizes or occluded windows freeze video capture to 0 FPS!
@@ -32,6 +42,7 @@ let screenCaptureManager: ScreenCaptureManager;
 let recordingManager: RecordingManager;
 let streamingManager: StreamingManager;
 let overlayManager: OverlayManager | null = null;
+let jobManager: JobManager | null = null;
 
 const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged;
 
@@ -126,6 +137,18 @@ if (!gotLock) {
     streamingManager = new StreamingManager(() => mainWindow);
     overlayManager = new OverlayManager(() => mainWindow);
 
+    // Video editor, captions and export services
+    handleMediaProtocol();
+    jobManager = new JobManager(() => mainWindow);
+    const exporter = new ExportService(jobManager);
+    registerEditorIpc(() => mainWindow, recordingsStore, {
+      jobs: jobManager,
+      probe: new MediaProbe(jobManager),
+      projects: new ProjectStore(),
+      exporter,
+      transcription: new TranscriptionService(jobManager, exporter),
+    });
+
     // Modern Electron getDisplayMedia handler with system loopback audio
     // Passes the raw DesktopCapturerSource for exact native C++ WebRTC compatibility
     session.defaultSession.setDisplayMediaRequestHandler(async (request, callback) => {
@@ -191,6 +214,13 @@ if (!gotLock) {
         createWindow();
       }
     });
+  });
+
+  app.on('before-quit', () => {
+    // Never leave FFmpeg or Whisper running after the window is gone
+    jobManager?.cancelAll();
+    killAllChildren();
+    streamingManager?.stopStream().catch(() => undefined);
   });
 
   app.on('will-quit', () => {
