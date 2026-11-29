@@ -1,6 +1,6 @@
 {
   "name": "live-studio",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "KLH Lecture Studio - lecture recording and YouTube streaming for KLH University, Aziznagar Campus",
   "type": "module",
   "main": "dist/main/index.cjs",
