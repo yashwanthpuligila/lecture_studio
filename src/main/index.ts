@@ -69,7 +69,12 @@ function createWindow() {
   });
 
   // Remove default menu bar for sleek custom studio header
-  Menu.setApplicationMenu(null);
+  // (macOS needs a menu: Cmd+C/V/X/A/Z and Cmd+Q are dispatched through it)
+  Menu.setApplicationMenu(
+    process.platform === 'darwin'
+      ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }])
+      : null
+  );
 
   mainWindow.once('ready-to-show', () => {
     mainWindow?.show();

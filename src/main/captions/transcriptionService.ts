@@ -66,6 +66,8 @@ const defaults = (): CaptionsConfig => ({
   cloudModel: 'whisper-1',
 });
 
+const CLI_NAME = process.platform === 'win32' ? 'whisper-cli.exe' : 'whisper-cli';
+
 export class TranscriptionService {
   private configPath = path.join(app.getPath('userData'), 'captions_config.json');
   private keyPath = path.join(app.getPath('userData'), 'stt_key.bin');
@@ -82,7 +84,7 @@ export class TranscriptionService {
   // --- Configuration ---
 
   private findCli(): string | null {
-    const candidates = [this.config.whisperCliPath, path.join(whisperDir(), 'bin', 'whisper-cli.exe'), path.join(whisperDir(), 'whisper-cli.exe')];
+    const candidates = [this.config.whisperCliPath, path.join(whisperDir(), 'bin', CLI_NAME), path.join(whisperDir(), CLI_NAME), ...(process.platform === 'darwin' ? ['/opt/homebrew/bin/whisper-cli', '/usr/local/bin/whisper-cli'] : [])];
     return candidates.find((c) => c && fs.existsSync(c)) ?? null;
   }
 
@@ -115,7 +117,7 @@ export class TranscriptionService {
   }
 
   public async chooseCli(win: BrowserWindow | null): Promise<CaptionsEngineStatus> {
-    const opts = { title: 'Locate whisper-cli.exe', properties: ['openFile' as const], filters: [{ name: 'Programs', extensions: ['exe'] }] };
+    const opts = { title: `Locate ${CLI_NAME}`, properties: ['openFile' as const], filters: process.platform === 'win32' ? [{ name: 'Programs', extensions: ['exe'] }] : [] };
     const r = win ? await dialog.showOpenDialog(win, opts) : await dialog.showOpenDialog(opts);
     if (!r.canceled && r.filePaths[0]) {
       this.config.whisperCliPath = r.filePaths[0];

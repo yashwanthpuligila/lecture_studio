@@ -25,15 +25,19 @@ export const jobTempDir = (jobId: string) => ensure(path.join(app.getPath('temp'
 export function fontconfigEnv(): NodeJS.ProcessEnv {
   const dir = cacheDir('fontconfig');
   const conf = path.join(dir, 'fonts.conf');
-  const winFonts = path.join(process.env.WINDIR || 'C:\\Windows', 'Fonts');
-  const userFonts = process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'Microsoft', 'Windows', 'Fonts') : '';
+  const fontDirs =
+    process.platform === 'darwin'
+      ? ['/System/Library/Fonts', '/Library/Fonts', path.join(app.getPath('home'), 'Library', 'Fonts')]
+      : [
+          path.join(process.env.WINDIR || 'C:\\Windows', 'Fonts'),
+          ...(process.env.LOCALAPPDATA ? [path.join(process.env.LOCALAPPDATA, 'Microsoft', 'Windows', 'Fonts')] : []),
+        ];
   const xml = (p: string) => p.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\\/g, '/');
   const body = [
     '<?xml version="1.0"?>',
     '<!DOCTYPE fontconfig SYSTEM "fonts.dtd">',
     '<fontconfig>',
-    `  <dir>${xml(winFonts)}</dir>`,
-    userFonts ? `  <dir>${xml(userFonts)}</dir>` : '',
+    ...fontDirs.map((d) => `  <dir>${xml(d)}</dir>`),
     `  <cachedir>${xml(path.join(dir, 'cache'))}</cachedir>`,
     '</fontconfig>',
     '',

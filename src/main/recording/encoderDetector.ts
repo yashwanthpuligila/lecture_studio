@@ -28,10 +28,11 @@ const CANDIDATES: Omit<EncoderCapability, 'isAvailable'>[] = [
   { id: 'h264_amf', name: 'AMD AMF (Hardware)', type: 'hardware', codec: 'h264_amf' },
   { id: 'h264_qsv', name: 'Intel QuickSync (Hardware)', type: 'hardware', codec: 'h264_qsv' },
   { id: 'h264_mf', name: 'Windows Media Foundation (Hardware)', type: 'hardware', codec: 'h264_mf' },
+  { id: 'h264_videotoolbox', name: 'Apple VideoToolbox (Hardware)', type: 'hardware', codec: 'h264_videotoolbox' },
   { id: 'libx264', name: 'x264 Software Encoder (CPU)', type: 'software', codec: 'libx264' },
 ];
 
-const CACHE_VERSION = 2;
+const CACHE_VERSION = 3;
 const CACHE_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 
 /** FFmpeg video-encoder arguments for a codec, shared by recording export and live streaming. */
@@ -50,6 +51,8 @@ export function buildEncoderArgs(codec: string, t: EncodeTarget): string[] {
       return ['-c:v', 'h264_qsv', '-preset', 'veryfast', '-look_ahead', '0', ...rate, '-g', gop, '-pix_fmt', 'nv12'];
     case 'h264_mf':
       return ['-c:v', 'h264_mf', ...(live ? ['-rate_control', 'cbr', '-scenario', 'live_streaming'] : []), ...rate, '-g', gop, '-pix_fmt', 'nv12'];
+    case 'h264_videotoolbox':
+      return ['-c:v', 'h264_videotoolbox', ...(live ? ['-realtime', '1'] : []), '-allow_sw', '1', ...rate, '-g', gop, '-pix_fmt', 'yuv420p'];
     default: {
       const preset = t.lowEnd ? 'ultrafast' : 'veryfast';
       return live
