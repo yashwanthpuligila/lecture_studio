@@ -87,7 +87,7 @@ export function registerIpcHandlers(
   // --- Recordings Library ---
   ipcMain.handle('recordings:getAll', async () => {
     const all = recordingsStore.getAll();
-    // The library player and the editor stream recordings through klh-media://
+    // The library player and the editor stream recordings through lecture-media://
     all.forEach((r) => allowMediaPath(r.filePath));
     return all;
   });

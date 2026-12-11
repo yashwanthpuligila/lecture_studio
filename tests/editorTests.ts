@@ -364,6 +364,18 @@ export async function runEditorTests(it: It) {
     assert.strictEqual(store.findForRecording('rec_missing'), undefined);
   });
 
+  it('Should discover existing projects after the app folder is renamed', () => {
+    const legacyDir = path.join(TEST_ROOT, 'documents', 'KLH Lecture Studio', 'Projects', 'Previous lecture');
+    const project = createProject('Previous lecture');
+    fs.mkdirSync(legacyDir, { recursive: true });
+    fs.writeFileSync(path.join(legacyDir, 'project.json'), JSON.stringify(project));
+
+    const store = new ProjectStore();
+    assert.strictEqual(store.open(project.id).dir, legacyDir);
+    assert.strictEqual(store.list().filter((entry) => entry.id === project.id).length, 1);
+    assert.strictEqual(path.dirname(store.create('New lecture').dir), path.join(TEST_ROOT, 'documents', 'Lecture Studio', 'Projects'));
+  });
+
   console.log('\n15. Media, Transcription & Export Parsing Tests:');
 
   it('Should parse FFmpeg stream info for video, audio and images', () => {

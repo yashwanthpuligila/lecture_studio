@@ -73,14 +73,13 @@ export class OverlayManager {
       },
     };
 
-    const ink = new BrowserWindow({ ...common, ...target.bounds, movable: false, focusable: false, title: 'KLH Screen Ink' });
+    const ink = new BrowserWindow({ ...common, ...target.bounds, movable: false, focusable: false, title: 'Lecture Studio Screen Ink' });
     ink.setAlwaysOnTop(true, 'screen-saver');
     ink.setIgnoreMouseEvents(true);
     // Setting bounds again after creation avoids an off-by-scale size on mixed-DPI setups
     ink.setBounds(target.bounds);
     ink.once('ready-to-show', () => ink.showInactive());
     ink.on('closed', () => this.onWindowClosed());
-    loadRendererPage(ink, 'overlay-ink');
     this.ink = ink;
 
     const toolbar = new BrowserWindow({
@@ -89,17 +88,22 @@ export class OverlayManager {
       height: 56,
       x: target.workArea.x + Math.round((target.workArea.width - 720) / 2),
       y: target.workArea.y + TOOLBAR_TOP_MARGIN,
-      title: 'KLH Drawing Tools',
+      title: 'Lecture Studio Drawing Tools',
     });
     toolbar.setAlwaysOnTop(true, 'screen-saver', 1);
     // Keep the toolbar itself out of recordings and the live stream (Windows 10 2004+)
     toolbar.setContentProtection(true);
     toolbar.once('ready-to-show', () => toolbar.showInactive());
     toolbar.on('closed', () => this.onWindowClosed());
-    loadRendererPage(toolbar, 'overlay-toolbar');
     this.toolbar = toolbar;
 
     this.notifyVisibility(true);
+    Promise.all([loadRendererPage(ink, 'overlay-ink'), loadRendererPage(toolbar, 'overlay-toolbar')])
+      .catch((error) => {
+        if (this.ink !== ink) return;
+        console.error('[Overlay] Could not load drawing tools:', error);
+        this.hide();
+      });
   }
 
   public hide() {

@@ -8,16 +8,14 @@ export function preloadPath(): string {
 }
 
 /** Loads the renderer bundle; `hash` selects an alternate root (e.g. the screen overlay). */
-export function loadRendererPage(win: BrowserWindow, hash = '') {
+export async function loadRendererPage(win: BrowserWindow, hash = '') {
   const htmlPath = path.join(__dirname, '../renderer/index.html');
   const suffix = hash ? `#${hash}` : '';
   if (process.env.VITE_DEV_SERVER_URL) {
-    win.loadURL(process.env.VITE_DEV_SERVER_URL + suffix);
+    await win.loadURL(process.env.VITE_DEV_SERVER_URL + suffix);
   } else if (fs.existsSync(htmlPath)) {
-    win.loadFile(htmlPath, hash ? { hash } : undefined);
+    await win.loadFile(htmlPath, hash ? { hash } : undefined);
   } else {
-    win.loadURL('http://localhost:5173' + suffix).catch(() => {
-      win.loadFile(htmlPath, hash ? { hash } : undefined);
-    });
+    await win.loadURL('http://localhost:5173' + suffix);
   }
 }

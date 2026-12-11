@@ -1,10 +1,9 @@
 @import "tailwindcss";
 
-/* KLH Lecture Studio design system.
+/* Lecture Studio design system.
    ink-*   : surfaces, from app background (950) to strong borders (500)
    blue-*  : the primary accent. Remapped to indigo (#6366F1 at 600) so every existing
-             "blue" button and highlight follows the accent in one place.
-   klh-*   : KLH brand maroon, used for the logo area and brand touches. */
+             "blue" button and highlight follows the accent in one place. */
 @theme {
   --color-ink-950: #0b0d12;
   --color-ink-900: #121620;
@@ -26,9 +25,6 @@
   --color-blue-800: #4338ca;
   --color-blue-900: #312e81;
   --color-blue-950: #1e1b4b;
-
-  --color-klh-500: #c9443f;
-  --color-klh-600: #9b2b2a;
 
   --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', Consolas, monospace;

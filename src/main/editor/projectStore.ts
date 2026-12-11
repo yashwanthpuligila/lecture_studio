@@ -4,7 +4,7 @@ import path from 'path';
 import { createProject, projectDuration, uid } from '../../shared/editor/timeline';
 import { EditorProject, OpenedProject, ProjectSettings, ProjectSummary } from '../../shared/editor/types';
 import { validateProject } from '../../shared/editor/validate';
-import { projectsRoot, safeName } from './appPaths';
+import { legacyProjectsRoot, projectsRoot, safeName } from './appPaths';
 import { allowMediaPath } from './mediaProtocol';
 
 const PROJECT_FILE = 'project.json';
@@ -24,7 +24,7 @@ function writeAtomic(file: string, data: string) {
 }
 
 /**
- * Editing projects live in Documents/KLH Lecture Studio/Projects/<name>/ with a versioned
+ * Editing projects live in Documents/Lecture Studio/Projects/<name>/ with a versioned
  * project.json. Media is referenced in place (originals are never modified or copied), so a
  * moved or deleted file is flagged as missing and can be relinked.
  */
@@ -45,15 +45,20 @@ export class ProjectStore {
   /** Picks up project folders that exist on disk but aren't in the index (e.g. copied in). */
   private scanRoot() {
     try {
-      const root = projectsRoot();
-      for (const name of fs.readdirSync(root)) {
-        const dir = path.join(root, name);
-        const file = path.join(dir, PROJECT_FILE);
-        if (!fs.existsSync(file) || this.index.some((e) => path.resolve(e.dir) === path.resolve(dir))) continue;
-        try {
-          const raw = JSON.parse(fs.readFileSync(file, 'utf-8'));
-          if (typeof raw.id === 'string') this.index.push({ id: raw.id, dir });
-        } catch {}
+      for (const root of [projectsRoot(), legacyProjectsRoot()]) {
+        if (!fs.existsSync(root)) continue;
+        for (const name of fs.readdirSync(root)) {
+          const dir = path.join(root, name);
+          const file = path.join(dir, PROJECT_FILE);
+          if (!fs.existsSync(file) || this.index.some((e) => path.resolve(e.dir) === path.resolve(dir))) continue;
+          try {
+            const raw = JSON.parse(fs.readFileSync(file, 'utf-8'));
+            if (typeof raw.id === 'string' && !this.index.some((e) => e.id === raw.id && fs.existsSync(path.join(e.dir, PROJECT_FILE)))) {
+              this.index = this.index.filter((e) => e.id !== raw.id);
+              this.index.push({ id: raw.id, dir });
+            }
+          } catch {}
+        }
       }
       this.saveIndex();
     } catch (e) {

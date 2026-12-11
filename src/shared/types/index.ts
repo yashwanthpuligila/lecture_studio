@@ -168,7 +168,7 @@ export type RecorderVideoCodec = 'h264' | 'vp8' | 'vp9';
 
 export interface RecordingStartOptions {
   outputDir?: string;
-  // Used to build a readable file name, e.g. KLH_Data-Structures_Dr-Rao_2026-10-27...
+  // Used to build a readable file name, e.g. Lecture_Data-Structures_Dr-Rao_2026-10-27...
   lectureTitle?: { professorName?: string; subject?: string };
   resolution?: string;
   fps?: number;

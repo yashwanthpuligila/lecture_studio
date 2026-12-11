@@ -10,10 +10,9 @@ export interface CompositionEngineOptions {
 }
 
 
-// KLH brand palette: maroon from the wordmark, accent stripe from the multicolour "H"
-const BRAND_MAROON = '#9B2B2A';
-const BRAND_MAROON_DARK = '#7A1F22';
-const BRAND_ACCENTS = ['#F28C28', '#E6007E', '#29ABE2', '#8CC63F'];
+const OVERLAY_BACKGROUND = '#252a58';
+const OVERLAY_BACKGROUND_DARK = '#14182e';
+const OVERLAY_ACCENT = '#818cf8';
 const OVERLAY_FONT = 'Inter, "Segoe UI", system-ui, sans-serif';
 
 function ellipsize(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string {
@@ -75,7 +74,6 @@ export class CompositionEngine {
 
   // Lecture branding overlays, pre-rendered to bitmaps and rebuilt only when their inputs change
   private lecture: LectureInfo | null = null;
-  private logo: HTMLImageElement | null = null;
   private bannerCache: { key: string; canvas: HTMLCanvasElement | null } | null = null;
   // Height of the banner strip in the last frame; sources are laid out below it
   private contentTop = 0;
@@ -156,9 +154,8 @@ export class CompositionEngine {
     this.markDirty();
   }
 
-  public setLectureOverlay(info: LectureInfo | null, logo?: HTMLImageElement | null) {
+  public setLectureOverlay(info: LectureInfo | null) {
     this.lecture = info;
-    if (logo !== undefined) this.logo = logo;
     this.markDirty();
   }
 
@@ -174,17 +171,22 @@ export class CompositionEngine {
         if (done) return;
         done = true;
         if (timer) clearTimeout(timer);
+        video.removeEventListener('ended', finish);
+        video.removeEventListener('error', finish);
+        video.removeEventListener('loadedmetadata', scheduleEnd);
         if (this.clipVideo === video) this.clipVideo = null;
         this.markDirty();
         resolve();
       };
+      const scheduleEnd = () => {
+        if (timer) clearTimeout(timer);
+        const timeout = Number.isFinite(video.duration) ? video.duration * 1000 + 5000 : 15000;
+        timer = setTimeout(finish, timeout);
+      };
       video.addEventListener('ended', finish, { once: true });
       video.addEventListener('error', finish, { once: true });
-      // Safety net in case 'ended' never fires (corrupt file, decoder stall)
-      video.addEventListener('loadedmetadata', () => {
-        const ms = (Number.isFinite(video.duration) ? video.duration : 600) * 1000 + 5000;
-        timer = setTimeout(finish, ms);
-      }, { once: true });
+      video.addEventListener('loadedmetadata', scheduleEnd, { once: true });
+      scheduleEnd();
 
       this.clipVideo = video;
       this.watchVideoFrames(video);
@@ -549,9 +551,8 @@ export class CompositionEngine {
     const info = this.lecture;
     const name = info?.professorName.trim() || '';
     const subject = info?.subject.trim() || '';
-    const logoReady = !!this.logo && this.logo.complete && this.logo.naturalWidth > 0;
     const date = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-    const key = [info?.showBanner, w, h, name, subject, date, logoReady].join('|');
+    const key = [info?.showBanner, w, h, name, subject, date].join('|');
     if (this.bannerCache?.key === key) return this.bannerCache.canvas;
 
     let canvas: HTMLCanvasElement | null = null;
@@ -563,37 +564,19 @@ export class CompositionEngine {
       const g = canvas.getContext('2d')!;
 
       const grad = g.createLinearGradient(0, 0, w, 0);
-      grad.addColorStop(0, BRAND_MAROON_DARK);
-      grad.addColorStop(0.55, BRAND_MAROON);
-      grad.addColorStop(1, 'rgba(155, 43, 42, 0.88)');
+      grad.addColorStop(0, OVERLAY_BACKGROUND_DARK);
+      grad.addColorStop(0.55, OVERLAY_BACKGROUND);
+      grad.addColorStop(1, 'rgba(37, 42, 88, 0.88)');
       g.fillStyle = grad;
       g.fillRect(0, 0, w, bh);
 
       const stripe = Math.max(2, Math.round(bh * 0.06));
-      const seg = w / BRAND_ACCENTS.length;
-      BRAND_ACCENTS.forEach((c, i) => {
-        g.fillStyle = c;
-        g.fillRect(Math.floor(i * seg), bh - stripe, Math.ceil(seg) + 1, stripe);
-      });
+      g.fillStyle = OVERLAY_ACCENT;
+      g.fillRect(0, bh - stripe, w, stripe);
 
       const inner = bh - stripe;
       const pad = Math.round(inner * 0.14);
-      let x = pad;
-
-      if (logoReady) {
-        const logo = this.logo!;
-        const cardH = inner - pad * 2;
-        const cardPad = Math.round(cardH * 0.08);
-        const logoH = cardH - cardPad * 2;
-        const logoW = (logoH * logo.naturalWidth) / logo.naturalHeight;
-        const cardW = logoW + cardPad * 2;
-        g.fillStyle = '#ffffff';
-        g.beginPath();
-        g.roundRect(x, pad, cardW, cardH, Math.round(cardH * 0.12));
-        g.fill();
-        g.drawImage(logo, x + cardPad, pad + cardPad, logoW, logoH);
-        x += cardW + pad * 1.5;
-      }
+      const x = pad;
 
       g.font = `500 ${Math.round(inner * 0.24)}px ${OVERLAY_FONT}`;
       const dateW = g.measureText(date).width;
@@ -611,7 +594,7 @@ export class CompositionEngine {
         g.fillStyle = '#ffffff';
         g.fillText(ellipsize(g, name, maxText), x, inner * 0.36);
         g.font = subjectFont;
-        g.fillStyle = '#F6DADA';
+        g.fillStyle = '#e0e7ff';
         g.fillText(ellipsize(g, subject, maxText), x, inner * 0.74);
       } else {
         g.font = nameFont;
@@ -649,13 +632,10 @@ export class CompositionEngine {
       g.beginPath();
       g.roundRect(0, 0, canvas.width, th, Math.round(th * 0.18));
       g.clip();
-      g.fillStyle = BRAND_MAROON;
+      g.fillStyle = OVERLAY_BACKGROUND;
       g.fillRect(0, 0, canvas.width, th);
-      const seg = th / BRAND_ACCENTS.length;
-      BRAND_ACCENTS.forEach((c, i) => {
-        g.fillStyle = c;
-        g.fillRect(0, Math.floor(i * seg), bar, Math.ceil(seg) + 1);
-      });
+      g.fillStyle = OVERLAY_ACCENT;
+      g.fillRect(0, 0, bar, th);
 
       g.font = font;
       g.fillStyle = '#ffffff';

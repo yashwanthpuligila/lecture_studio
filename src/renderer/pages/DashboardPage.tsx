@@ -64,8 +64,7 @@ export const DashboardPage: React.FC<{ nav: Nav }> = ({ nav }) => {
         {/* A. Welcome */}
         <section className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
-            <p className="text-xs text-muted">KLH University · Aziznagar Campus</p>
-            <h1 className="text-2xl font-semibold tracking-tight text-white mt-1">Welcome{name ? `, ${name}` : ' to KLH Lecture Studio'}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-white mt-1">Welcome{name ? `, ${name}` : ' to Lecture Studio'}</h1>
             <p className="text-sm text-muted mt-1">Record, stream, edit and caption your lectures in one place.</p>
           </div>
           <div className="flex gap-2">

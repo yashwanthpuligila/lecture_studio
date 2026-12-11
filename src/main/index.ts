@@ -1,4 +1,4 @@
-import { app, BrowserWindow, globalShortcut, Menu, session, desktopCapturer } from 'electron';
+import { app, BrowserWindow, dialog, globalShortcut, Menu, session, desktopCapturer } from 'electron';
 import path from 'path';
 import fs from 'fs';
 import { ConfigStore } from './storage/configStore';
@@ -24,6 +24,21 @@ import { registerEditorIpc } from './ipc/editorIpc';
 
 // Custom schemes must be declared before the app is ready
 registerMediaScheme();
+
+app.setName('Lecture Studio');
+if (process.platform === 'win32') app.setAppUserModelId('com.lecturestudio.app');
+
+// Keep existing settings, recordings and editor indexes available after the rename.
+if (!app.commandLine.hasSwitch('user-data-dir')) {
+  const appData = app.getPath('appData');
+  const profile = path.join(appData, 'Lecture Studio');
+  const legacyProfile = ['KLH Lecture Studio', 'live-studio']
+    .map((name) => path.join(appData, name))
+    .find((dir) => fs.existsSync(path.join(dir, 'live_studio_settings.json')));
+  if (legacyProfile && !fs.existsSync(path.join(profile, 'live_studio_settings.json'))) {
+    app.setPath('userData', legacyProfile);
+  }
+}
 
 // --- Critical Chromium Flags to Prevent Background / Occlusion Throttling ---
 // Without these, Windows minimizes or occluded windows freeze video capture to 0 FPS!
@@ -53,9 +68,7 @@ function createWindow() {
     minWidth: 1100,
     minHeight: 700,
     backgroundColor: '#0c0d10',
-    title: 'KLH Lecture Studio',
-    // Packaged builds take the icon from the .exe; this covers dev runs
-    icon: fs.existsSync(path.join(__dirname, '../../build/icon.ico')) ? path.join(__dirname, '../../build/icon.ico') : undefined,
+    title: 'Lecture Studio',
     webPreferences: {
       preload: preloadPath(),
       contextIsolation: true,
@@ -80,13 +93,22 @@ function createWindow() {
     mainWindow?.show();
   });
 
-  loadRendererPage(mainWindow);
+  const win = mainWindow;
+  loadRendererPage(win).catch((error) => {
+    if (!win.isDestroyed()) reportStartupError(error);
+  });
 
   mainWindow.on('closed', () => {
     mainWindow = null;
     // The overlay windows would otherwise keep the app alive with no studio behind them
     overlayManager?.hide();
   });
+}
+
+function reportStartupError(error: unknown) {
+  console.error('[Startup]', error);
+  dialog.showErrorBox('Lecture Studio could not open', error instanceof Error ? error.message : String(error));
+  app.quit();
 }
 
 // While the on-screen ink layer is up, drawing hotkeys act on it instead of the preview canvas
@@ -219,7 +241,7 @@ if (!gotLock) {
         createWindow();
       }
     });
-  });
+  }).catch(reportStartupError);
 
   app.on('before-quit', () => {
     // Never leave FFmpeg or Whisper running after the window is gone

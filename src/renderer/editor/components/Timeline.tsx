@@ -54,7 +54,7 @@ import { formatDuration } from '../../lib/format';
 import { useStoreValue } from '../../lib/store';
 import { loadWaveform, useEditor } from '../EditorContext';
 
-export const ASSET_DRAG_TYPE = 'application/x-klh-asset';
+export const ASSET_DRAG_TYPE = 'application/x-lecture-studio-asset';
 
 const HEADER_W = 188;
 const RULER_H = 26;
@@ -272,7 +272,7 @@ export const Timeline: React.FC = () => {
   const textTrack = project.tracks.find((t) => t.kind === 'graphics' && !t.locked) ?? project.tracks.find((t) => t.kind === 'overlay' && !t.locked);
   const addText = (preset: TextPreset) => {
     if (!textTrack) return ed.notify('error', 'Unlock the Images & Text track to add text.');
-    const label = preset === 'title' ? 'Lecture Title' : preset === 'lowerThird' ? 'Dr. Name — KLH University' : preset === 'branding' ? 'KLH University' : 'Your text';
+    const label = preset === 'title' ? 'Lecture Title' : preset === 'lowerThird' ? 'Lecturer name' : preset === 'branding' ? 'Lecture Studio' : 'Your text';
     const clip = makeTextClip(preset, label, textTrack.id, playhead.get(), project.settings.height);
     ed.apply((p) => addClip(p, clip));
     ed.setSelection({ clips: [clip.id], captions: [] });
@@ -693,7 +693,7 @@ const TextMenu: React.FC<{ onAdd: (p: TextPreset) => void }> = ({ onAdd }) => {
               ['title', 'Title'],
               ['lowerThird', 'Lower third'],
               ['plain', 'Text'],
-              ['branding', 'University branding'],
+              ['branding', 'Lecture branding'],
             ] as [TextPreset, string][]
           ).map(([p, label]) => (
             <button

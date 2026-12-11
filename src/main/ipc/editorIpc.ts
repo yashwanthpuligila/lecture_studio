@@ -84,7 +84,7 @@ export function registerEditorIpc(getWin: () => BrowserWindow | null, recordings
   ipcMain.handle('projects:create', (_e, name: unknown, settings: unknown) => projects.create(str(name, 'project name', 120), settingsArg(settings)));
   ipcMain.handle('projects:open', (_e, id: unknown) => projects.open(str(id, 'project id', 100)));
   ipcMain.handle('projects:openFile', async () => {
-    const r = await showOpen({ title: 'Open project', properties: ['openFile'], filters: [{ name: 'KLH project', extensions: ['json'] }] });
+    const r = await showOpen({ title: 'Open project', properties: ['openFile'], filters: [{ name: 'Lecture Studio project', extensions: ['json'] }] });
     return r.canceled || !r.filePaths[0] ? null : projects.openFile(r.filePaths[0]);
   });
   ipcMain.handle('projects:save', (_e, p: unknown) => projects.save(p));

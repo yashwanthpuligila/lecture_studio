@@ -206,7 +206,7 @@ function segment(v: unknown): CaptionSegment {
 export function migrateProject(raw: Record<string, any>): Record<string, any> {
   const version = typeof raw.schemaVersion === 'number' ? raw.schemaVersion : 0;
   if (version > PROJECT_SCHEMA_VERSION) {
-    fail('This project was saved by a newer version of KLH Lecture Studio. Please update the app.');
+    fail('This project was saved by a newer version of Lecture Studio. Please update the app.');
   }
   // version 0 -> 1: no structural change, only the version field was introduced
   return { ...raw, schemaVersion: PROJECT_SCHEMA_VERSION };

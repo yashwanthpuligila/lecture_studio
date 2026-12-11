@@ -286,7 +286,7 @@ async function runAllTests() {
   it('Should locate the on-disk thumbnail even when thumbnailPath is a data: URL', () => {
     const files = thumbnailFilesFor({
       id: 'rec_1',
-      filePath: path.join('C:', 'Videos', 'LiveStudio', 'KLH_x.mp4'),
+      filePath: path.join('C:', 'Videos', 'LiveStudio', 'Lecture_x.mp4'),
       thumbnailPath: 'data:image/jpeg;base64,AAAA',
     });
     assert.deepStrictEqual(files, [path.join('C:', 'Videos', 'LiveStudio', '.thumbnails', 'rec_1.jpg')]);

@@ -1,7 +1,8 @@
 {
   "name": "live-studio",
+  "productName": "Lecture Studio",
   "version": "2.0.0",
-  "description": "KLH Lecture Studio - lecture recording and YouTube streaming for KLH University, Aziznagar Campus",
+  "description": "Lecture Studio - lecture recording, YouTube streaming, editing and captions",
   "type": "module",
   "main": "dist/main/index.cjs",
   "scripts": {
@@ -12,9 +13,9 @@
     "build:renderer": "vite build",
     "build": "npm run build:main && npm run build:preload && npm run build:renderer",
     "test": "esbuild tests/runTests.ts --bundle --platform=node --outfile=dist/tests/runTests.cjs --alias:electron=./tests/electronStub.ts --external:ffmpeg-static && node dist/tests/runTests.cjs",
-    "start": "npm run build && electron dist/main/index.cjs",
-    "dev": "npm run build:main && npm run build:preload && concurrently -k \"vite\" \"wait-on http://localhost:5173 && electron dist/main/index.cjs\"",
-    "app": "powershell -Command \"Start-Process 'release/win-unpacked/KLH Lecture Studio.exe'\"",
+    "start": "npm run build && electron .",
+    "dev": "npm run build:main && npm run build:preload && concurrently -k \"vite --host 127.0.0.1 --strictPort\" \"wait-on http://127.0.0.1:5173 && cross-env VITE_DEV_SERVER_URL=http://127.0.0.1:5173 electron .\"",
+    "app": "powershell -Command \"Start-Process 'release/win-unpacked/Lecture Studio.exe'\"",
     "dist": "npm run build && electron-builder --win",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "dist:mac": "npm run build && electron-builder --mac"
@@ -27,7 +28,6 @@
     "youtube-live",
     "electron"
   ],
-  "author": "KLH University - Aziznagar Campus",
   "license": "MIT",
   "dependencies": {
     "@mediapipe/tasks-vision": "1.1.1",
@@ -59,8 +59,8 @@
     "wait-on": "^9.5.1"
   },
   "build": {
-    "appId": "in.edu.klh.lecturestudio",
-    "productName": "KLH Lecture Studio",
+    "appId": "com.lecturestudio.app",
+    "productName": "Lecture Studio",
     "directories": {
       "output": "release"
     },
@@ -76,16 +76,13 @@
       "target": [
         "nsis",
         "portable"
-      ],
-      "icon": "build/icon.ico"
+      ]
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "installerIcon": "build/icon.ico",
-      "uninstallerIcon": "build/icon.ico"
+      "createStartMenuShortcut": true
     },
     "mac": {
       "target": [
@@ -102,16 +99,15 @@
           ]
         }
       ],
-      "icon": "build/icon.png",
       "category": "public.app-category.education",
       "identity": "-",
       "hardenedRuntime": false,
       "artifactName": "${productName}-${version}-${arch}.${ext}",
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "KLH Lecture Studio needs the microphone to record your lecture audio.",
-        "NSCameraUsageDescription": "KLH Lecture Studio needs the camera to show your webcam in lectures.",
-        "NSAudioCaptureUsageDescription": "KLH Lecture Studio needs system audio access to include computer sound in recordings.",
-        "NSScreenCaptureUsageDescription": "KLH Lecture Studio needs screen access to record and stream your lectures."
+        "NSMicrophoneUsageDescription": "Lecture Studio needs the microphone to record your lecture audio.",
+        "NSCameraUsageDescription": "Lecture Studio needs the camera to show your webcam in lectures.",
+        "NSAudioCaptureUsageDescription": "Lecture Studio needs system audio access to include computer sound in recordings.",
+        "NSScreenCaptureUsageDescription": "Lecture Studio needs screen access to record and stream your lectures."
       }
     }
   }

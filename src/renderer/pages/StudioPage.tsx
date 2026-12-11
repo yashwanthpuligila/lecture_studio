@@ -56,7 +56,6 @@ import { LectureInfoPanel } from '../studio/LectureInfoPanel';
 import { CameraPanel } from '../studio/CameraPanel';
 import { MicrophonePanel } from '../studio/audio/MicrophonePanel';
 import { resolveNoiseLevel } from '../studio/audio/noiseSuppression';
-import klhLogoUrl from '../assets/klh-logo.png';
 
 const DEFAULT_LECTURE: LectureInfo = { professorName: '', subject: '', showBanner: true, showNameTag: true };
 
@@ -190,7 +189,6 @@ export const StudioPage: React.FC<StudioPageProps> = ({
 
   // --- Lecture branding ---
   const lectureInfo = settings?.lectureInfo ?? DEFAULT_LECTURE;
-  const logoRef = useRef<HTMLImageElement | null>(null);
   const lectureSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [branding, setBranding] = useState<BrandingInfo | null>(null);
   const clipUrlsRef = useRef<Map<BrandClipKind, string>>(new Map());
@@ -263,10 +261,6 @@ export const StudioPage: React.FC<StudioPageProps> = ({
     engineRef.current = engine;
     engine.lowEndOptimization = lowEndOptimization;
     engine.canvas.className = 'w-full h-full object-contain pointer-events-none';
-    const logo = new Image();
-    logo.onload = () => engine.setLectureOverlay(settingsRef.current?.lectureInfo ?? DEFAULT_LECTURE, logo);
-    logo.src = klhLogoUrl;
-    logoRef.current = logo;
     previewHostRef.current?.appendChild(engine.canvas);
     engine.start();
 
@@ -348,7 +342,7 @@ export const StudioPage: React.FC<StudioPageProps> = ({
 
   // Push lecture banner / name tag text into the composition
   useEffect(() => {
-    engineRef.current?.setLectureOverlay(lectureInfo, logoRef.current);
+    engineRef.current?.setLectureOverlay(lectureInfo);
   }, [lectureInfo]);
 
   const updateLectureInfo = (partial: Partial<LectureInfo>) => {

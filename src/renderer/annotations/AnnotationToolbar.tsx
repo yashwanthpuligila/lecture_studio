@@ -292,7 +292,7 @@ export const AnnotationToolbar: React.FC<AnnotationToolbarProps> = ({
           <Divider />
           <div className="flex items-center gap-0.5">
             {onOpenStudio && (
-              <IconButton onClick={onOpenStudio} title="Show KLH Lecture Studio">
+              <IconButton onClick={onOpenStudio} title="Show Lecture Studio">
                 <AppWindow className={ic} />
               </IconButton>
             )}

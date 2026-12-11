@@ -121,7 +121,7 @@ export const ProjectHome: React.FC<{ purpose?: 'edit' | 'captions' }> = ({ purpo
           </div>
           {projects.length === 0 ? (
             <EmptyState icon={<Clapperboard className="w-5 h-5" />} title="No projects yet">
-              Projects are saved in Documents\KLH Lecture Studio\Projects.
+              Projects are saved in Documents\Lecture Studio\Projects.
             </EmptyState>
           ) : (
             <ul className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 p-3">

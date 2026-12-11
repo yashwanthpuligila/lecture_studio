@@ -1,5 +1,5 @@
-/** URL for a local file served by the main process's klh-media:// protocol. */
-export const mediaUrl = (filePath: string) => `klh-media://local/?p=${encodeURIComponent(filePath)}`;
+/** URL for a local file served by the main process's lecture-media:// protocol. */
+export const mediaUrl = (filePath: string) => `lecture-media://local/?p=${encodeURIComponent(filePath)}`;
 
 export function formatDuration(sec: number): string {
   const s = Math.max(0, Math.round(sec));

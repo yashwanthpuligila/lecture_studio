@@ -1,6 +1,6 @@
-# KLH Lecture Studio 2.0
+# Lecture Studio 2.0
 
-A Windows desktop app for KLH University lecturers to **record**, **live-stream**, **edit** and **caption** lectures.
+A Windows desktop app for lecturers to **record**, **live-stream**, **edit** and **caption** lectures.
 
 | Workflow | Path through the app |
 |---|---|
@@ -28,7 +28,7 @@ App shell: top nav, live status, profile           IPC handlers (validated input
  ├─ Recordings    │                                 ├─ TranscriptionService whisper.cpp | cloud
  └─ Settings      └─ PreviewEngine (canvas)         ├─ JobManager     background jobs, cancel,
                                                     │                 kills children on quit
-src/shared/editor  ← pure TS used by both sides →   └─ klh-media://   allow-listed file server
+src/shared/editor  ← pure TS used by both sides →   └─ lecture-media://   allow-listed file server
   timeline · captions · exportGraph · validate                         with HTTP Range support
 ```
 
@@ -55,7 +55,7 @@ Screen/window capture, webcam PiP, background blur, the draw-on-screen ink layer
 - **Editing:** speed 0.25×–4× (pitch-preserving audio), reverse (clips under 2 minutes, because FFmpeg buffers them in memory), freeze frame, crop, scale, rotate, opacity, position, aspect-ratio change.
 - **Enhancement:** brightness, contrast, saturation, exposure, sharpness, blur, fade in/out. A fade on the main track dips to black; on upper tracks it dissolves over the clips below.
 - **Audio:** volume 0–200 %, mute, fade in/out, FFT noise reduction, detach audio to its own track, trim audio clips.
-- **Text & graphics:** titles, lower thirds, plain text and university branding presets, with font, size, bold/italic, colour, background box, outline, shadow and alignment; image/logo overlays.
+- **Text & graphics:** titles, lower thirds, plain text and lecture branding presets, with font, size, bold/italic, colour, background box, outline, shadow and alignment; image/logo overlays.
 - **Undo/redo:** 100 steps. A whole drag or slider move counts as one step.
 
 **Shortcuts:** Space play/pause · S split · Delete delete · Shift+Delete ripple delete · Ctrl+D duplicate · Ctrl+Z / Ctrl+Y undo/redo · Ctrl+S save · Home/End · ←/→ one frame (Shift = 1 s) · Esc deselect.
@@ -73,7 +73,7 @@ Screen/window capture, webcam PiP, background blur, the draw-on-screen ink layer
 - **Output:** burn into MP4 (rendered by libass from an ASS file in FFmpeg's working folder, so Windows paths never need escaping), separate SRT (UTF-8 with BOM for Windows players), separate VTT, or both burn-in and SRT. Captions always stay editable in the project. SRT/VTT import is also supported.
 
 ### Projects
-Saved in `Documents\KLH Lecture Studio\Projects\<name>\` with `project.json`, `media/`, `captions/`, `thumbnails/` and `exports/`.
+Saved in `Documents\Lecture Studio\Projects\<name>\` with `project.json`, `media/`, `captions/`, `thumbnails/` and `exports/`.
 - **Format:** versioned schema with migration. Every load and save is validated and clamped in the main process.
 - **Saving:** atomic writes, Save As, autosave every 30 s.
 - **Recovery:** if unsaved work exists, the project offers **Recover changes** after a crash.
@@ -87,7 +87,7 @@ Saved in `Documents\KLH Lecture Studio\Projects\<name>\` with `project.json`, `m
 
 ### Security
 - **Isolation:** `contextIsolation: true`, `nodeIntegration: false`, and a typed preload bridge with no raw filesystem or Node access.
-- **Media access:** `klh-media://` serves only files the app has allow-listed (recordings, imported media, exports).
+- **Media access:** `lecture-media://` serves only files the app has allow-listed (recordings, imported media, exports).
 - **Input checks:** IPC inputs are validated, and `recordings:update` accepts only title and tags.
 - **Processes:** FFmpeg and whisper run with argument arrays, never shell strings.
 - **Secrets:** the YouTube stream key and the speech-service API key are DPAPI-encrypted. The API key is never sent back to the UI, and the stream key is redacted from logs.
@@ -116,7 +116,6 @@ Saved in `Documents\KLH Lecture Studio\Projects\<name>\` with `project.json`, `m
 ## 5. Installation and running
 
 ```powershell
-cd klh-screen
 npm install
 npm test          # automated tests
 npm run typecheck # TypeScript
@@ -129,7 +128,7 @@ npm run dev       # Vite dev server + Electron with hot reload
 ```powershell
 npm run dist
 ```
-Produces `release/KLH Lecture Studio Setup <version>.exe` (installer) and `release/KLH Lecture Studio <version>.exe` (portable). The installers exceed GitHub's 100 MB file limit, so attach them to a GitHub **Release** rather than committing them. Builds are unsigned, so Windows SmartScreen warns on first run.
+Produces `release/Lecture Studio Setup <version>.exe` (installer) and `release/Lecture Studio <version>.exe` (portable). The installers exceed GitHub's 100 MB file limit, so attach them to a GitHub **Release** rather than committing them. Builds are unsigned, so Windows SmartScreen warns on first run.
 
 ## 7. Tests
 
@@ -154,4 +153,3 @@ Produces `release/KLH Lecture Studio Setup <version>.exe` (installer) and `relea
 - **Global shortcuts:** these act only after Live Studio has been opened once in a session, because the studio loads on first visit.
 - **Captions:** the app does not download `whisper-cli.exe` itself (see §3); the model download is in-app.
 - **Profile area:** shows the lecturer name and subject from Lecture Details. There are no user accounts.
-- **Auto-update:** `app-update.yml` points at `sweteamlead1/klh-screen`, so releases published elsewhere are not offered as updates.

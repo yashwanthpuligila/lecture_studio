@@ -7,15 +7,17 @@ const ensure = (dir: string) => {
   return dir;
 };
 
-/** Documents/KLH Lecture Studio/Projects */
-export const projectsRoot = () => ensure(path.join(app.getPath('documents'), 'KLH Lecture Studio', 'Projects'));
+/** New projects are stored in Documents/Lecture Studio/Projects. */
+export const projectsRoot = () => ensure(path.join(app.getPath('documents'), 'Lecture Studio', 'Projects'));
+
+export const legacyProjectsRoot = () => path.join(app.getPath('documents'), 'KLH Lecture Studio', 'Projects');
 
 export const cacheDir = (sub: string) => ensure(path.join(app.getPath('userData'), 'cache', sub));
 
 export const whisperDir = () => ensure(path.join(app.getPath('userData'), 'whisper'));
 export const whisperModelsDir = () => ensure(path.join(whisperDir(), 'models'));
 
-export const jobTempDir = (jobId: string) => ensure(path.join(app.getPath('temp'), 'klh-lecture-studio', jobId));
+export const jobTempDir = (jobId: string) => ensure(path.join(app.getPath('temp'), 'lecture-studio', jobId));
 
 /**
  * FFmpeg's libass finds fonts through fontconfig, which has no config on Windows out of the box.

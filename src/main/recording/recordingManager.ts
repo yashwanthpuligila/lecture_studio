@@ -75,7 +75,7 @@ export class RecordingManager {
     const id = `rec_${Date.now()}`;
     const slug = (v?: string) => (v || '').trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 40);
     const titleParts = [slug(options.lectureTitle?.subject), slug(options.lectureTitle?.professorName)].filter(Boolean);
-    const filename = `KLH_${titleParts.length ? titleParts.join('_') + '_' : ''}${timestamp}.mp4`;
+    const filename = `Lecture_${titleParts.length ? titleParts.join('_') + '_' : ''}${timestamp}.mp4`;
     
     const outputDir = options.outputDir && fs.existsSync(options.outputDir)
       ? options.outputDir

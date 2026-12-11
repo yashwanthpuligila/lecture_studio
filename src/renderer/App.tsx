@@ -73,12 +73,12 @@ const Shell: React.FC = () => {
 
   const recording = status.recording === 'recording' || status.recording === 'paused';
   const live = status.stream === 'live' || status.stream === 'connecting' || status.stream === 'reconnecting';
-  const initials = profile.name.replace(/^(dr|prof|mr|mrs|ms)\.?\s+/i, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || 'KLH';
+  const initials = profile.name.replace(/^(dr|prof|mr|mrs|ms)\.?\s+/i, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('') || 'LS';
 
   return (
     <div className="w-screen h-screen bg-ink-950 text-gray-100 overflow-hidden font-sans flex flex-col">
       <header className="h-12 shrink-0 flex items-center gap-4 px-4 bg-ink-900 border-b border-ink-600 z-40">
-        <button onClick={() => go('dashboard')} className="shrink-0" title="KLH Lecture Studio">
+        <button onClick={() => go('dashboard')} className="shrink-0" title="Lecture Studio">
           <BrandMark />
         </button>
         <nav className="flex items-center gap-0.5 overflow-x-auto">
@@ -111,9 +111,9 @@ const Shell: React.FC = () => {
         <button onClick={() => go('settings')} className="flex items-center gap-2 pl-2 pr-1 h-8 rounded-lg hover:bg-ink-800" title="Lecturer details (Settings)">
           <span className="text-right leading-tight hidden xl:block">
             <span className="block text-[11px] text-gray-200">{profile.name || 'Set lecturer name'}</span>
-            <span className="block text-[10px] text-muted">{profile.dept || 'KLH University'}</span>
+            {profile.dept && <span className="block text-[10px] text-muted">{profile.dept}</span>}
           </span>
-          <span className="w-7 h-7 rounded-full bg-klh-600 text-white text-[10px] font-semibold flex items-center justify-center">{initials}</span>
+          <span className="w-7 h-7 rounded-full bg-blue-600 text-white text-[10px] font-semibold flex items-center justify-center">{initials}</span>
         </button>
       </header>
 

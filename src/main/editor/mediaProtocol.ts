@@ -48,12 +48,12 @@ function serveFile(p: string, rangeHeader: string | null): Response {
 }
 
 /**
- * `klh-media://` serves local video, audio and images to the renderer (preview, library player)
+ * `lecture-media://` serves local video, audio and images to the renderer (preview, library player)
  * in both the dev server and the packaged app. Only files the app has explicitly allowed
  * (recordings, imported media, export results) are served; anything else gets a 403, so the
  * renderer can't use it to read arbitrary files.
  */
-export const MEDIA_SCHEME = 'klh-media';
+export const MEDIA_SCHEME = 'lecture-media';
 
 const allowed = new Set<string>();
 const norm = (p: string) => path.resolve(p).toLowerCase();

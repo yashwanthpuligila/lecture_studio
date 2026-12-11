@@ -180,7 +180,6 @@ export class BackgroundProcessor {
 // --- Built-in background presets (drawn, so nothing extra to ship) ---
 
 export const BACKGROUND_PRESETS: { id: string; name: string }[] = [
-  { id: 'klh-maroon', name: 'KLH Maroon' },
   { id: 'studio-dark', name: 'Dark Studio' },
   { id: 'soft-blue', name: 'Soft Blue' },
   { id: 'warm-office', name: 'Warm Office' },
@@ -214,14 +213,7 @@ export function getPresetBackground(id: string): HTMLCanvasElement {
   };
 
   switch (id) {
-    case 'klh-maroon':
-      linear([[0, '#4a1214'], [0.6, '#7a1f22'], [1, '#9b2b2a']]);
-      glow(w * 0.8, h * 0.2, w * 0.5, 'rgba(255,190,150,0.18)');
-      ['#f59e0b', '#ec4899', '#3b82f6', '#22c55e'].forEach((col, i) => {
-        g.fillStyle = col;
-        g.fillRect((w / 4) * i, h - 10, w / 4 + 1, 10);
-      });
-      break;
+    case 'klh-maroon': // Previously saved scenes use this ID.
     case 'studio-dark':
       linear([[0, '#0b0f1a'], [1, '#1c2333']]);
       glow(w * 0.5, h * 0.35, w * 0.55, 'rgba(90,120,200,0.22)');

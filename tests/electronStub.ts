@@ -7,7 +7,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
-export const TEST_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'klh-tests-'));
+export const TEST_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'lecture-studio-tests-'));
 const dirs: Record<string, string> = {};
 const dir = (name: string) => {
   if (!dirs[name]) {

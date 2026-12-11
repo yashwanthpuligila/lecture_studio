@@ -30,7 +30,7 @@ export const YouTubeLiveModal: React.FC<YouTubeLiveModalProps> = ({
   error,
 }) => {
   const [showKey, setShowKey] = useState(false);
-  const [streamTitle, setStreamTitle] = useState('KLH Lecture');
+  const [streamTitle, setStreamTitle] = useState('Lecture');
   const [bitrate, setBitrate] = useState(4500);
   // Default to the composition frame rate; streaming above it only duplicates frames
   const [fps, setFps] = useState<number>(outputFps);
